@@ -14,6 +14,31 @@ from .models import SysUser
 
 # 导入jwt包
 from rest_framework_jwt.settings import api_settings
+# 导入serializers
+from user.models import SysUser, SysUserSerializer
+
+
+
+class LoginView(View):
+
+    def post(self, request):
+        username = request.GET.get("username")
+        password = request.GET.get("password")
+        try:
+            user = SysUser.objects.get(username=username, password=password)
+            jwt_payload_handler = api_settings.JWT_PAYLOAD_HANDLER
+            jwt_encode_handler = api_settings.JWT_ENCODE_HANDLER
+            # 将用户对象传递进去，获取到该对象的属性值
+            payload = jwt_payload_handler(user)
+            # 将属性值编码成jwt格式的字符串
+            token = jwt_encode_handler(payload)
+        except Exception as e:
+            print(e)
+            return JsonResponse({'code': 500, 'info': '用户名或者密码错误！'})
+        return JsonResponse({'code': 200, 'token': token, 'user': SysUserSerializer(user).data, 'info': '登录成功'})
+
+
+
 
 
 class TestView(View):   

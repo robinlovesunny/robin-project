@@ -55,7 +55,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
+    # 'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -112,7 +112,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'unicom',      # 替换为你的数据库名
         'USER': 'root',      # 替换为你的数据库用户名
-        'PASSWORD': 'jia19931993',  # 替换为你的数据库密码
+        'PASSWORD': '123456',  # 替换为你的数据库密码
         'HOST': 'localhost',               # 数据库主机地址，默认是本地
         'PORT': '3306',                    # 数据库端口，默认是 3306
     }

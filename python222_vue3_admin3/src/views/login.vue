@@ -1,143 +1,261 @@
-<!-- 登入頁面組件 -->
+<!-- 登录页面组件 -->
 <template>
-  <!-- 登入頁面容器 -->
+  <!-- 登录页面主容器 -->
   <div class="login">
-    <!-- 登入表單 -->
-    <el-form ref="loginRef" class="login-form">
-      <!-- 系統標題 -->
-      <h3 class="title">Robin管理系统</h3>
-      <!-- 帳號輸入框 -->
-      <el-form-item>
+    <!-- 登录表单容器，使用Element Plus的表单组件 -->
+    <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
+      <!-- 页面标题 -->
+      <h3 class="title">后台管理系统</h3>
+
+      <!-- 用户名输入框 -->
+      <el-form-item prop="username">
         <el-input
-          type="text"
-          size="large"
-          auto-complete="off"
-          placeholder="账号"
+            v-model="loginForm.username"
+            type="text"
+            size="large"
+            auto-complete="off"
+            placeholder="账号"
         >
-        <template #prefix><svg-icon icon="user" /></template>
+          <!-- 用户名输入框前缀图标 -->
+          <template #prefix><svg-icon icon="user" /></template>
         </el-input>
       </el-form-item>
-      <!-- 密碼輸入框 -->
-      <el-form-item>
+
+      <!-- 密码输入框 -->
+      <el-form-item prop="password">
         <el-input
-          type="password"
-          size="large"
-          auto-complete="off"
-          placeholder="密码"
+            v-model="loginForm.password"
+            type="password"
+            size="large"
+            auto-complete="off"
+            placeholder="密码"
         >
-        <template #prefix><svg-icon icon="password" /></template>
+          <!-- 密码输入框前缀图标 -->
+          <template #prefix><svg-icon icon="password" /></template>
         </el-input>
       </el-form-item>
-      <!-- 記住密碼選項 -->
-      <el-checkbox style="margin:0px 0px 25px 0px;">记住密码</el-checkbox>
-      <!-- 登入按鈕 -->
+
+      <!-- 记住密码复选框 -->
+      <el-checkbox v-model="loginForm.remember" style="margin:0px 0px 25px 0px;">记住密码</el-checkbox>
+
+      <!-- 登录按钮 -->
       <el-form-item style="width:100%;">
         <el-button
-          size="large"
-          type="primary"
-          style="width:100%;"
+            size="large"
+            type="primary"
+            style="width:100%;"
+            @click.prevent="handleLogin"
         >
           <span>登 录</span>
         </el-button>
       </el-form-item>
     </el-form>
-    <!-- 頁面底部版權信息 -->
+
+    <!-- 页面底部版权信息 -->
     <div class="el-login-footer">
-      <span>Copyright © 2013-2025 <a href="" target="_blank">lingma</a> 版权所有.</span>
+      <span>Copyright © 2013-2025 <a href="http://www.python222.com" target="_blank">python222.com</a> 版权所有.</span>
     </div>
   </div>
 </template>
 
-<!-- 組件邏輯部分 -->
 <script setup>
-// TODO: 添加登入相關邏輯
+  // 导入Vue 3 Composition API
+  import {ref} from 'vue'
+  // 导入自定义的HTTP请求工具
+  import requestUtil from '@/util/request'
+  // 导入查询字符串处理库
+  import qs from 'qs'
+  // 导入Element Plus消息提示组件
+  import {ElMessage} from 'element-plus'
+  // 导入js-cookie库
+  import Cookies from "js-cookie";
+  // 导入jsencrypt库
+  import { encrypt, decrypt } from "@/util/jsencrypt";
+
+  /**
+   * 登录表单数据
+   * 使用ref创建响应式数据对象
+   */
+  const loginForm = ref({
+    username: '',  // 用户名
+    password: '',   // 密码
+    remember: false // 记住密码
+  })
+
+  /**
+   * 登录表单引用
+   * 用于调用表单验证方法
+   */
+  const loginRef = ref(null)
+
+  /**
+   * 登录表单验证规则
+   * 定义用户名和密码的验证规则
+   */
+  const loginRules = {
+    username: [{required: true, trigger: "blur", message: "请输入您的账号"}],
+    password: [{required: true, trigger: "blur", message: "请输入您的密码"}]
+  };
+
+  /**
+   * 处理登录逻辑
+   * 1. 验证表单数据
+   * 2. 发送登录请求到后端API
+   * 3. 处理登录响应结果
+   * 4. 保存token到sessionStorage
+   */
+  const handleLogin = () => {
+    // 调用表单验证方法
+    loginRef.value.validate(async (valid) => {
+      if (valid) {
+        try {
+          // 发送POST请求到后端登录接口
+          // 使用qs.stringify将表单数据转换为查询字符串格式
+          let result = await requestUtil.post("user/login?" + qs.stringify(loginForm.value))
+          console.log(result)
+          
+          let data = result.data
+          
+          // 判断登录是否成功
+          if (data.code == 200) {
+            // 登录成功：显示成功消息并保存token
+            ElMessage.success(data.info)
+            window.sessionStorage.setItem("token", data.token)
+            window.sessionStorage.setItem("currentUser", JSON.stringify(data.user))
+            // TODO: 这里可以添加页面跳转逻辑
+            // 勾选了需要记住密码设置在 cookie 中设置记住用户名和密码
+            if (loginForm.value.remember) {
+              Cookies.set("username", loginForm.value.username, { expires: 30 });
+              Cookies.set("password", encrypt(loginForm.value.password), { expires: 30 });
+              Cookies.set("remember", loginForm.value.remember, { expires: 30 });
+            } else {
+              // 否则移除
+              Cookies.remove("username");
+              Cookies.remove("password");
+              Cookies.remove("remember");
+            }
+          } else {
+            // 登录失败：显示错误消息
+            ElMessage.error(data.info)
+          }
+        } catch (error) {
+          // 处理网络请求异常
+          console.error("登录请求失败:", error)
+          ElMessage.error("网络请求失败，请稍后重试")
+        }
+      } else {
+        // 表单验证失败
+        console.log("验证失败")
+      }
+    })
+  }
+
+  /**
+   * 获取cookie
+   */
+  function getCookie() {
+    const username = Cookies.get("username");
+    const password = Cookies.get("password");
+    const remember = Cookies.get("remember");
+    loginForm.value = {
+      username: username === undefined ? loginForm.value.username : username,
+      password: password === undefined ? loginForm.value.password : decrypt(password),
+      remember: remember === undefined ? false : Boolean(remember)
+    };
+  }
+
+  // 获取cookie
+  getCookie();
+
+
 </script>
 
-<!-- 組件樣式 -->
 <style lang="scss" scoped>
-// 超連結樣式
+/* 链接样式 */
 a {
-  color: white;
+  color: white
 }
 
-// 登入頁面容器樣式
+/* 登录页面主容器样式 */
 .login {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  background-image: url("../assets/images/lingma03.jpg");
-  background-size: cover;
+  display: flex;              /* 使用弹性布局 */
+  justify-content: center;    /* 水平居中 */
+  align-items: center;        /* 垂直居中 */
+  height: 100%;              /* 占满整个视口高度 */
+  background-image: url("../assets/images/lingma.jpg");  /* 背景图片 */
+  background-size: cover;     /* 背景图片覆盖整个容器 */
 }
 
-// 標題樣式
+/* 页面标题样式 */
 .title {
-  margin: 0px auto 30px auto;
-  text-align: center;
-  color: #707070;
+  margin: 0px auto 30px auto;  /* 外边距设置 */
+  text-align: center;          /* 文字居中 */
+  color: #707070;             /* 文字颜色 */
 }
 
-// 登入表單樣式
+/* 登录表单容器样式 */
 .login-form {
-  border-radius: 6px;
-  background: #ffffff;
-  width: 400px;
-  padding: 25px 25px 5px 25px;
+  border-radius: 6px;         /* 圆角边框 */
+  background: #ffffff;        /* 白色背景 */
+  width: 400px;              /* 固定宽度 */
+  padding: 25px 25px 5px 25px; /* 内边距 */
 
-  // 輸入框樣式
+  /* 输入框样式 */
   .el-input {
-    height: 40px;
-    
+    height: 40px;             /* 输入框高度 */
+
+    /* 输入框内部input元素样式 */
     input {
-      display: inline-block;
-      height: 40px;
+      display: inline-block;   /* 行内块元素 */
+      height: 40px;           /* 高度 */
     }
   }
 
-  // 輸入框圖標樣式
+  /* 输入框图标样式 */
   .input-icon {
-    height: 39px;
-    width: 14px;
-    margin-left: 0px;
+    height: 39px;             /* 图标高度 */
+    width: 14px;              /* 图标宽度 */
+    margin-left: 0px;         /* 左边距 */
   }
 }
 
-// 提示文字樣式
+/* 登录提示文字样式 */
 .login-tip {
-  font-size: 13px;
-  text-align: center;
-  color: #bfbfbf;
+  font-size: 13px;            /* 字体大小 */
+  text-align: center;         /* 文字居中 */
+  color: #bfbfbf;            /* 文字颜色 */
 }
 
-// 驗證碼區域樣式
+/* 登录验证码容器样式 */
 .login-code {
-  width: 33%;
-  height: 40px;
-  float: right;
-
+  width: 33%;                 /* 宽度占比 */
+  height: 40px;              /* 高度 */
+  float: right;              /* 右浮动 */
+  
+  /* 验证码图片样式 */
   img {
-    cursor: pointer;
-    vertical-align: middle;
+    cursor: pointer;          /* 鼠标指针样式 */
+    vertical-align: middle;   /* 垂直对齐方式 */
   }
 }
 
-// 頁面底部樣式
+/* 页面底部版权信息样式 */
 .el-login-footer {
-  height: 40px;
-  line-height: 40px;
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  text-align: center;
-  color: #fff;
-  font-family: Arial;
-  font-size: 12px;
-  letter-spacing: 1px;
+  height: 40px;              /* 高度 */
+  line-height: 40px;         /* 行高，用于垂直居中文字 */
+  position: fixed;           /* 固定定位 */
+  bottom: 0;                 /* 底部对齐 */
+  width: 100%;               /* 占满宽度 */
+  text-align: center;        /* 文字居中 */
+  color: #fff;               /* 白色文字 */
+  font-family: Arial;        /* 字体 */
+  font-size: 12px;           /* 字体大小 */
+  letter-spacing: 1px;       /* 字母间距 */
 }
 
-// 驗證碼圖片樣式
+/* 验证码图片样式 */
 .login-code-img {
-  height: 40px;
-  padding-left: 12px;
+  height: 40px;              /* 高度 */
+  padding-left: 12px;        /* 左内边距 */
 }
 </style>

@@ -61,6 +61,8 @@
 <script setup>
   // 导入Vue 3 Composition API
   import {ref} from 'vue'
+  // 导入Vue Router
+  import { useRouter } from 'vue-router'
   // 导入自定义的HTTP请求工具
   import requestUtil from '@/util/request'
   // 导入查询字符串处理库
@@ -134,6 +136,8 @@
               Cookies.remove("password");
               Cookies.remove("remember");
             }
+            // 跳转页面
+            router.replace("/")
           } else {
             // 登录失败：显示错误消息
             ElMessage.error(data.info)
@@ -167,6 +171,8 @@
   // 获取cookie
   getCookie();
 
+  // 获取Vue Router实例
+  const router = useRouter();
 
 </script>
 

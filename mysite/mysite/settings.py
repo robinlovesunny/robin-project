@@ -61,6 +61,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'user.middleware.JwtAuthenticationMiddleware',  # 添加中间件
+    
 ]
 
 # CORS_ORIGIN_ALLOW_ALL为True, 指定所有域名(ip)都可以访问后端接口, 默认为False
@@ -165,6 +166,9 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+# 20250526：添加媒体文件路径
+MEDIA_ROOT = BASE_DIR.parent / 'media'  # 修改为指向项目根目录的media文件夹
+MEDIA_URL = 'media/'
 
 # GraphQL 配置
 GRAPHENE = {

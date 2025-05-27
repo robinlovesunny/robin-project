@@ -3,6 +3,9 @@ from django.urls import path, include
 from django.views.generic import TemplateView
 from django.shortcuts import render
 from graphene_django.views import GraphQLView
+from django.conf import settings
+from django.views.static import serve
+from django.urls import re_path
 
 def home(request):
     return render(request, 'index.html')
@@ -12,4 +15,6 @@ urlpatterns = [
     path('user/', include('user.urls')),
     path('graphql', GraphQLView.as_view(graphiql=True)),  # 不帶斜線的版本
     path('graphql/', GraphQLView.as_view(graphiql=True)),  # 帶斜線的版本
+     # 配置媒体文件的路由地址
+    re_path('media/(?P<path>.*)', serve, {'document_root': settings.MEDIA_ROOT}, name='media')
 ]

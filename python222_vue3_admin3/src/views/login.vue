@@ -124,6 +124,7 @@
             ElMessage.success(data.info)
             window.sessionStorage.setItem("token", data.token)
             window.sessionStorage.setItem("currentUser", JSON.stringify(data.user))
+            window.sessionStorage.setItem("menuList", JSON.stringify(data.menuList))
             // TODO: 这里可以添加页面跳转逻辑
             // 勾选了需要记住密码设置在 cookie 中设置记住用户名和密码
             if (loginForm.value.remember) {

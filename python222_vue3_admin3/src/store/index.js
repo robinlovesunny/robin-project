@@ -2,18 +2,38 @@ import { createStore } from 'vuex'
 
 export default createStore({
   state: {
-    // 全局狀態
+    editableTabsValue:'/index',
+    editableTabs:[
+      {
+        title:'首页',
+        name:'/index'
+      }
+    ]
   },
   getters: {
-    // 全局計算屬性
   },
   mutations: {
-    // 同步修改狀態的方法
+    ADD_TABS:(state,tab)=>{
+      if(state.editableTabs.findIndex(e=>e.name===tab.path)===-1){
+        state.editableTabs.push({
+          title:tab.name,
+          name:tab.path
+        })
+      }
+      state.editableTabsValue=tab.path
+    },
+    RESET_TAB:(state)=>{
+      state.editableTabsValue='/index'
+      state.editableTabs=[
+        {
+          title:'首页',
+          name:'/index'
+        }
+      ]
+    }
   },
   actions: {
-    // 異步操作
   },
   modules: {
-    // 模塊化狀態管理
   }
 })

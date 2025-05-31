@@ -133,9 +133,11 @@ const handleCurrentChange=(pageNum)=>{
 }
 
 // 处理选择变化
-const handleSelectionChange = (val) => {
-  multipleSelection.value = val
-  delBtnStatus.value = val.length === 0
+const handleSelectionChange = (selection) => {
+  console.log("勾选了")
+  console.log(selection)
+  multipleSelection.value = selection;
+  delBtnStatus.value = selection.length == 0;
 }
 
 const statusChangeHandle = async (row) => {
@@ -185,30 +187,27 @@ const handleResetPassword = async (userId) => {
   }
 }
 
-const handleDelete = async (userId) => {
-  try {
-    let res
-    
-    if (userId) {
-      // 单个删除
-      res = await requestUtil.post(`user/delete`, { id: userId })
-    } else {
-      // 批量删除
-      const idList = multipleSelection.value.map(item => item.id)
-      res = await requestUtil.post(`user/delete`, { idList: idList })
-    }
-    
-    if (res.data.code === 200) {
-      ElMessage.success('用户删除成功')
-      initUserList()
-      // 清空选择
-      multipleTable.value.clearSelection()
-    } else {
-      ElMessage.error('用户删除失败')
-    }
-  } catch (error) {
-    console.error('用户删除错误:', error)
-    ElMessage.error('网络错误，用户删除失败')
+const handleDelete = async (id) => {
+  var ids = []
+  if (id) {
+    ids.push(id)
+  } else {
+    multipleSelection.value.forEach(row => {
+      ids.push(row.id)
+    })
+  }
+  const res = await requestUtil.del("user/action", ids)
+  if (res.data.code == 200) {
+    ElMessage({
+      type: 'success',
+      message: '执行成功!'
+    })
+    initUserList();
+  } else {
+    ElMessage({
+      type: 'error',
+      message: res.data.msg,
+    })
   }
 }
 

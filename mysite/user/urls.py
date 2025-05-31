@@ -10,6 +10,8 @@ from .views import SearchView  # 导入 SearchView
 from .views import UpdateStatusView  # 导入状态更新视图
 from .views import ResetPasswordView  # 导入密码重置视图
 from .views import DeleteView  # 导入用户删除视图
+from .views import CheckUsernameView  # 导入用户名检查视图
+from .views import ActionView  # 导入用户详情获取视图
 
 urlpatterns = [
     path('test', TestView.as_view(), name='test'),  # 确保这里正确配置了 test 路径
@@ -23,4 +25,6 @@ urlpatterns = [
     path('updateStatus', UpdateStatusView.as_view(), name='updateStatus'), # 用户状态更新
     path('resetPassword', ResetPasswordView.as_view(), name='resetPassword'), # 密码重置
     path('delete', DeleteView.as_view(), name='delete'), # 用户删除
+    path('check', CheckUsernameView.as_view(), name='check'), # 用户名检查
+    path('action', ActionView.as_view(), name='action'), # 用户详情获取
 ]

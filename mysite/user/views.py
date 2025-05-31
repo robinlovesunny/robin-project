@@ -30,10 +30,15 @@ class LoginView(View):
         return resultMenuList
 
     def post(self, request):
+        # 修复：从URL查询参数获取用户名和密码（前端使用qs.stringify发送到URL参数中）
         username = request.GET.get("username")
         password = request.GET.get("password")
+        print(f"登录尝试 - 用户名: {username}, 密码: {password}")  # 添加调试日志
+        
         try:
             user = SysUser.objects.get(username=username, password=password)
+            print(f"找到用户: {user.username}")  # 添加调试日志
+            
             jwt_payload_handler = api_settings.JWT_PAYLOAD_HANDLER
             jwt_encode_handler = api_settings.JWT_ENCODE_HANDLER
             # 将用户对象传递进去，获取到该对象的属性值
@@ -66,7 +71,7 @@ class LoginView(View):
                 serializerMenuList.append(SysMenuSerializer(sysMenu).data)
 
         except Exception as e:
-            print(e)
+            print(f"登录失败，错误信息: {e}")  # 增强错误日志
             return JsonResponse({'code': 500, 'info': '用户名或者密码错误！'})
         return JsonResponse({'code': 200, 'token': token, 'user': SysUserSerializer(user).data, 'info': '登录成功',
                              'menuList': serializerMenuList})
@@ -419,4 +424,79 @@ class DeleteView(View):
             return JsonResponse({'code': 400, 'info': '请求数据格式错误！'})
         except Exception as e:
             print(f"删除用户时发生错误: {e}")
+            return JsonResponse({'code': 500, 'info': '服务器内部错误！'})
+
+
+class CheckUsernameView(View):
+    """
+    用户名检查视图
+    检查用户名是否已存在，用于前端用户添加时的实时验证
+    """
+    
+    def post(self, request):
+        try:
+            # 解析请求数据
+            data = json.loads(request.body.decode("utf-8"))
+            username = data.get('username')
+            
+            print(f"检查用户名是否存在: {username}")
+            
+            if not username:
+                return JsonResponse({'code': 400, 'info': '用户名不能为空！'})
+            
+            # 检查用户名是否已存在
+            try:
+                SysUser.objects.get(username=username)
+                # 如果找到了用户，说明用户名已存在
+                print(f"用户名 {username} 已存在")
+                return JsonResponse({'code': 500, 'info': '用户名已存在！'})
+                
+            except SysUser.DoesNotExist:
+                # 如果没有找到用户，说明用户名可以使用
+                print(f"用户名 {username} 可以使用")
+                return JsonResponse({'code': 200, 'info': '用户名可以使用！'})
+                
+        except json.JSONDecodeError:
+            return JsonResponse({'code': 400, 'info': '请求数据格式错误！'})
+        except Exception as e:
+            print(f"检查用户名时发生错误: {e}")
+            return JsonResponse({'code': 500, 'info': '服务器内部错误！'})
+
+
+class ActionView(View):
+    """
+    用户详情获取视图
+    根据用户ID获取用户的详细信息，用于前端编辑用户时的数据回显
+    """
+    
+    def get(self, request):
+        try:
+            # 从URL查询参数获取用户ID
+            user_id = request.GET.get('id')
+            
+            print(f"获取用户详情: ID={user_id}")
+            
+            if not user_id:
+                return JsonResponse({'code': 400, 'info': '缺少用户ID参数！'})
+            
+            try:
+                # 获取用户对象
+                user = SysUser.objects.get(id=user_id)
+                
+                # 序列化用户数据
+                user_data = SysUserSerializer(user).data
+                
+                print(f"返回用户 {user.username} 的详细信息")
+                
+                return JsonResponse({
+                    'code': 200, 
+                    'user': user_data,
+                    'info': '获取用户信息成功！'
+                })
+                
+            except SysUser.DoesNotExist:
+                return JsonResponse({'code': 404, 'info': '用户不存在！'})
+                
+        except Exception as e:
+            print(f"获取用户详情时发生错误: {e}")
             return JsonResponse({'code': 500, 'info': '服务器内部错误！'})

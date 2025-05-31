@@ -7,9 +7,14 @@
       </el-col>
       <el-button type="primary" :icon="Search" @click="initUserList">搜索</el-button>
       <el-button type="success" :icon="DocumentAdd" @click="handleDialogValue()">新增</el-button>
+      <el-popconfirm title="您确定批量删除这些记录吗？" @confirm="handleDelete(null)">
+        <template #reference>
+          <el-button type="danger" :disabled="delBtnStatus" :icon="Delete">批量删除</el-button>
+        </template>
+      </el-popconfirm>
     </el-row>
 
-    <el-table :data="tableData" stripe style="width: 100%">
+    <el-table ref="multipleTable" :data="tableData" stripe style="width: 100%" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55"/>
       <el-table-column prop="avatar" label="头像" width="80" align="center">
         <template v-slot="scope">
@@ -94,6 +99,11 @@ const dialogTitle = ref("")
 
 const id = ref(-1)
 
+// 批量删除相关变量
+const multipleTable = ref(null)
+const multipleSelection = ref([])
+const delBtnStatus = ref(true)
+
 const handleDialogValue = (userId) => {
   if (userId) {
     id.value = userId;
@@ -120,6 +130,12 @@ const handleSizeChange=(pageSize)=>{
 const handleCurrentChange=(pageNum)=>{
   queryForm.value.pageNum=pageNum
   initUserList()
+}
+
+// 处理选择变化
+const handleSelectionChange = (val) => {
+  multipleSelection.value = val
+  delBtnStatus.value = val.length === 0
 }
 
 const statusChangeHandle = async (row) => {
@@ -171,11 +187,22 @@ const handleResetPassword = async (userId) => {
 
 const handleDelete = async (userId) => {
   try {
-    const res = await requestUtil.post(`user/delete`, { id: userId })
+    let res
+    
+    if (userId) {
+      // 单个删除
+      res = await requestUtil.post(`user/delete`, { id: userId })
+    } else {
+      // 批量删除
+      const idList = multipleSelection.value.map(item => item.id)
+      res = await requestUtil.post(`user/delete`, { idList: idList })
+    }
     
     if (res.data.code === 200) {
       ElMessage.success('用户删除成功')
       initUserList()
+      // 清空选择
+      multipleTable.value.clearSelection()
     } else {
       ElMessage.error('用户删除失败')
     }

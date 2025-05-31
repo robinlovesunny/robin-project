@@ -383,39 +383,61 @@ class ResetPasswordView(View):
 class DeleteView(View):
     """
     用户删除视图
-    删除指定的用户记录
+    删除指定的用户记录，支持单个删除和批量删除
     """
     
     def post(self, request):
         try:
             # 解析请求数据
             data = json.loads(request.body.decode("utf-8"))
-            user_id = data.get('id')
             
-            print(f"删除用户: ID={user_id}")
-            
-            if user_id is None:
+            # 支持单个删除和批量删除
+            if 'id' in data:
+                # 单个删除
+                user_id = data.get('id')
+                id_list = [user_id]
+            elif 'idList' in data:
+                # 批量删除
+                id_list = data.get('idList')
+            else:
                 return JsonResponse({'code': 400, 'info': '缺少用户ID参数！'})
             
+            print(f"删除用户: ID列表={id_list}")
+            
+            if not id_list:
+                return JsonResponse({'code': 400, 'info': '删除列表不能为空！'})
+            
+            deleted_usernames = []
+            
             try:
-                # 获取用户对象
-                user = SysUser.objects.get(id=user_id)
+                # 遍历每个用户ID进行删除
+                for user_id in id_list:
+                    # 获取用户对象
+                    user = SysUser.objects.get(id=user_id)
+                    
+                    # 不允许删除超级管理员账户
+                    if user.username == 'admin':
+                        continue
+                    
+                    username = user.username
+                    
+                    # 先删除用户角色关联表中的记录
+                    from role.models import SysUserRole
+                    SysUserRole.objects.filter(user_id=user_id).delete()
+                    print(f"已删除用户 {username} 的角色关联信息")
+                    
+                    # 再删除用户信息
+                    user.delete()
+                    deleted_usernames.append(username)
+                    print(f"用户 {username} 已被删除")
                 
-                # 不允许删除超级管理员账户
-                if user.username == 'admin':
-                    return JsonResponse({'code': 403, 'info': '不能删除超级管理员账户！'})
-                
-                username = user.username
-                
-                # 删除用户
-                user.delete()
-                
-                print(f"用户 {username} 已被删除")
-                
-                return JsonResponse({
-                    'code': 200, 
-                    'info': f'用户 {username} 已成功删除！'
-                })
+                if deleted_usernames:
+                    return JsonResponse({
+                        'code': 200, 
+                        'info': f'成功删除用户: {", ".join(deleted_usernames)}'
+                    })
+                else:
+                    return JsonResponse({'code': 403, 'info': '没有可删除的用户！'})
                 
             except SysUser.DoesNotExist:
                 return JsonResponse({'code': 404, 'info': '用户不存在！'})
@@ -500,3 +522,17 @@ class ActionView(View):
         except Exception as e:
             print(f"获取用户详情时发生错误: {e}")
             return JsonResponse({'code': 500, 'info': '服务器内部错误！'})
+    
+    def delete(self, request):
+        """
+        删除操作
+        :param request:
+        :return:
+        """
+        idList = json.loads(request.body.decode("utf-8"))
+        # 先删除用户角色关联表中的记录
+        from role.models import SysUserRole
+        SysUserRole.objects.filter(user_id__in=idList).delete()
+        # 再删除用户信息
+        SysUser.objects.filter(id__in=idList).delete()
+        return JsonResponse({'code': 200})

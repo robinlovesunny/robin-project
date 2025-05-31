@@ -140,30 +140,28 @@ const handleSelectionChange = (selection) => {
   delBtnStatus.value = selection.length == 0;
 }
 
+// 状态变更处理函数
 const statusChangeHandle = async (row) => {
-  try {
-    console.log('发送状态更新请求:', {
-      id: row.id,
-      status: row.status
+  // 发送POST请求到后端状态修改接口
+  let res = await requestUtil.post("user/status", {id: row.id, status: row.status});
+  
+  // 判断响应状态码
+  if (res.data.code == 200) {
+    // 成功提示
+    ElMessage({
+      type: 'success',
+      message: '执行成功!'
     })
-    
-    const res = await requestUtil.post(`user/updateStatus`, {
-      id: row.id,
-      status: row.status
+    // 刷新用户列表
+    initUserList();
+  } else {
+    // 错误提示，并恢复开关状态
+    ElMessage({
+      type: 'error',
+      message: res.data.msg,
     })
-    
-    console.log('状态更新响应:', res)
-    
-    if (res.data.code === 200) {
-      ElMessage.success('用户状态更新成功')
-    } else {
-      ElMessage.error('用户状态更新失败')
-      row.status = row.status === 1 ? 0 : 1
-    }
-  } catch (error) {
-    console.error('状态更新错误:', error)
-    ElMessage.error('网络错误，状态更新失败')
-    row.status = row.status === 1 ? 0 : 1
+    // 恢复用户列表
+    initUserList();
   }
 }
 
@@ -172,18 +170,26 @@ const handleRoleDialogValue = (userId, roleList) => {
   ElMessage.info('角色分配功能开发中...')
 }
 
-const handleResetPassword = async (userId) => {
-  try {
-    const res = await requestUtil.post(`user/resetPassword`, { id: userId })
-    
-    if (res.data.code === 200) {
-      ElMessage.success('密码重置成功，新密码为: 123456')
-    } else {
-      ElMessage.error('密码重置失败')
-    }
-  } catch (error) {
-    console.error('密码重置错误:', error)
-    ElMessage.error('网络错误，密码重置失败')
+// 重置密码处理函数
+const handleResetPassword = async (id) => {
+  // 发送GET请求到后端重置密码接口
+  const res = await requestUtil.get("user/resetPassword?id=" + id)
+  
+  // 判断响应状态码
+  if (res.data.code == 200) {
+    // 成功提示
+    ElMessage({
+      type: 'success',
+      message: '执行成功!'
+    })
+    // 刷新用户列表
+    initUserList();
+  } else {
+    // 错误提示
+    ElMessage({
+      type: 'error',
+      message: res.data.msg,
+    })
   }
 }
 

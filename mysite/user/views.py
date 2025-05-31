@@ -4,6 +4,7 @@ from datetime import datetime  # 添加datetime导入
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views import View
+from django.core.paginator import Paginator  # 导入分页器
 from rest_framework_jwt.settings import api_settings
 
 from menu.models import SysMenu, SysMenuSerializer
@@ -231,3 +232,191 @@ class AvatarView(View):
         obj_user.avatar = avatar
         obj_user.save()
         return JsonResponse({'code': 200})
+
+class SearchView(View):
+
+    def post(self, request):
+        data = json.loads(request.body.decode("utf-8"))
+        pageNum = data['pageNum']  # 当前页
+        pageSize = data['pageSize']  # 每页大小
+        query = data['query']  # 查询参数
+        print(pageSize, pageNum)
+        userListPage = Paginator(SysUser.objects.filter(username__icontains=query), pageSize).page(pageNum)
+        print(userListPage)
+        obj_users = userListPage.object_list.values()  # 转成字典
+        users = list(obj_users)  # 把外层的容器转成List
+        for user in users:
+            userId = user['id']
+            # 转换status字段为整数类型，确保前端开关组件正常工作
+            user['status'] = int(user['status']) if user['status'] is not None else 0
+            
+            roleList = SysRole.objects.raw(
+                "SELECT id,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=" + str(
+                    userId) + ")")
+            roleListDict = []
+            for role in roleList:
+                roleDict = {}
+                roleDict["id"] = role.id
+                roleDict["name"] = role.name
+                roleListDict.append(roleDict)
+            user['roleList'] = roleListDict
+        total = SysUser.objects.filter(username__icontains=query).count()
+        print("返回的用户数据:", users)  # 添加调试日志
+        return JsonResponse({'code': 200, 'userList': users, 'total': total})
+
+class UpdateStatusView(View):
+    """
+    用户状态更新视图
+    处理用户启用/禁用状态的切换
+    注意：1表示启用(正常)，0表示禁用(停用)
+    """
+    
+    def post(self, request):
+        # 添加详细的调试日志
+        print("=" * 50)
+        print("UpdateStatusView: 接收到状态更新请求")
+        print(f"请求方法: {request.method}")
+        print(f"请求路径: {request.path}")
+        print(f"请求头: {dict(request.headers)}")
+        print(f"原始请求体: {request.body}")
+        print("=" * 50)
+        
+        try:
+            # 解析请求数据
+            data = json.loads(request.body.decode("utf-8"))
+            user_id = data.get('id')
+            status = data.get('status')
+            
+            print(f"解析后的数据: {data}")
+            print(f"更新用户状态: ID={user_id}, 状态={status}")
+            
+            if user_id is None or status is None:
+                print("错误: 缺少必要参数")
+                return JsonResponse({'code': 400, 'info': '缺少必要参数！'})
+            
+            try:
+                # 获取用户对象并更新状态
+                user = SysUser.objects.get(id=user_id)
+                print(f"找到用户: {user.username}, 当前状态: {user.status}")
+                
+                # 确保状态为字符串类型，统一逻辑：1启用，0禁用
+                user.status = str(status)
+                user.update_time = datetime.now()
+                user.save()
+                
+                # 正确的状态文本：1表示启用(正常)，0表示禁用(停用)
+                status_text = "启用" if status == 1 else "禁用"
+                print(f"用户 {user.username} 状态已更新为: {status_text} (值: {status})")
+                
+                return JsonResponse({
+                    'code': 200, 
+                    'info': f'用户状态已更新为{status_text}！'
+                })
+                
+            except SysUser.DoesNotExist:
+                print("错误: 用户不存在")
+                return JsonResponse({'code': 404, 'info': '用户不存在！'})
+                
+        except json.JSONDecodeError as e:
+            print(f"JSON解析错误: {e}")
+            return JsonResponse({'code': 400, 'info': '请求数据格式错误！'})
+        except Exception as e:
+            print(f"更新用户状态时发生错误: {e}")
+            import traceback
+            traceback.print_exc()
+            return JsonResponse({'code': 500, 'info': '服务器内部错误！'})
+
+
+class ResetPasswordView(View):
+    """
+    密码重置视图
+    重置用户密码为默认密码
+    """
+    
+    def post(self, request):
+        try:
+            # 解析请求数据
+            data = json.loads(request.body.decode("utf-8"))
+            user_id = data.get('id')
+            
+            print(f"重置用户密码: ID={user_id}")
+            
+            if user_id is None:
+                return JsonResponse({'code': 400, 'info': '缺少用户ID参数！'})
+            
+            try:
+                # 获取用户对象并重置密码
+                user = SysUser.objects.get(id=user_id)
+                
+                # 不允许重置超级管理员账户的密码
+                if user.username == 'admin':
+                    return JsonResponse({'code': 403, 'info': '不能重置超级管理员密码！'})
+                
+                # 重置为默认密码
+                default_password = '123456'
+                user.password = default_password
+                user.update_time = datetime.now()
+                user.save()
+                
+                print(f"用户 {user.username} 的密码已重置")
+                
+                return JsonResponse({
+                    'code': 200, 
+                    'info': f'用户 {user.username} 的密码已重置为: {default_password}'
+                })
+                
+            except SysUser.DoesNotExist:
+                return JsonResponse({'code': 404, 'info': '用户不存在！'})
+                
+        except json.JSONDecodeError:
+            return JsonResponse({'code': 400, 'info': '请求数据格式错误！'})
+        except Exception as e:
+            print(f"重置密码时发生错误: {e}")
+            return JsonResponse({'code': 500, 'info': '服务器内部错误！'})
+
+
+class DeleteView(View):
+    """
+    用户删除视图
+    删除指定的用户记录
+    """
+    
+    def post(self, request):
+        try:
+            # 解析请求数据
+            data = json.loads(request.body.decode("utf-8"))
+            user_id = data.get('id')
+            
+            print(f"删除用户: ID={user_id}")
+            
+            if user_id is None:
+                return JsonResponse({'code': 400, 'info': '缺少用户ID参数！'})
+            
+            try:
+                # 获取用户对象
+                user = SysUser.objects.get(id=user_id)
+                
+                # 不允许删除超级管理员账户
+                if user.username == 'admin':
+                    return JsonResponse({'code': 403, 'info': '不能删除超级管理员账户！'})
+                
+                username = user.username
+                
+                # 删除用户
+                user.delete()
+                
+                print(f"用户 {username} 已被删除")
+                
+                return JsonResponse({
+                    'code': 200, 
+                    'info': f'用户 {username} 已成功删除！'
+                })
+                
+            except SysUser.DoesNotExist:
+                return JsonResponse({'code': 404, 'info': '用户不存在！'})
+                
+        except json.JSONDecodeError:
+            return JsonResponse({'code': 400, 'info': '请求数据格式错误！'})
+        except Exception as e:
+            print(f"删除用户时发生错误: {e}")
+            return JsonResponse({'code': 500, 'info': '服务器内部错误！'})

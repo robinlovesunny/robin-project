@@ -1,37 +1,23 @@
 <template>
-  <router-view/>
+  <!-- 主应用路由视图 -->
+  <router-view />
 </template>
 
-<style>
+<script setup>
+// 移除不必要的路由监听逻辑，因为个人中心现在是主布局的子路由
+// 标签页的添加将通过点击菜单或链接时的openTab方法来处理
+</script>
 
-html,body,#app{
+<style>
+/* 全局样式设置 */
+html,
+body,
+#app {
   height: 100%;
 }
-.app-container{
-  padding:20px
+
+/* 应用容器样式 */
+.app-container {
+  padding: 20px;
 }
-
-
-
-/* #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-}
-
-nav {
-  padding: 30px;
-}
-
-nav a {
-  font-weight: bold;
-  color: #2c3e50;
-}
-
-nav a.router-link-exact-active {
-  color: #42b983;
-} */
-
 </style>

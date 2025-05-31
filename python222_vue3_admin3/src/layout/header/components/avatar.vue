@@ -9,7 +9,9 @@
     </span>
     <template #dropdown>
       <el-dropdown-menu>
-        <el-dropdown-item>个人中心</el-dropdown-item>
+        <el-dropdown-item @click="openUserCenter">
+          个人中心
+        </el-dropdown-item>
         <el-dropdown-item @click="logout">安全退出</el-dropdown-item>
       </el-dropdown-menu>
     </template>
@@ -28,6 +30,18 @@ const currentUser=JSON.parse(sessionStorage.getItem("currentUser"))
 const avatarFileName = currentUser.avatar || 'default.jpg'
 const squareUrl = getServerUrl() + 'media/userAvatar/' + avatarFileName
 
+// 打开个人中心页面并添加到标签页
+const openUserCenter = () => {
+  const userCenterTab = {
+    name: '个人中心',
+    path: '/userCenter'
+  }
+  // 添加到标签页
+  store.commit('ADD_TABS', userCenterTab)
+  // 跳转到个人中心页面
+  router.push('/userCenter')
+}
+
 const logout=()=>{
   window.sessionStorage.clear()
   store.commit('RESET_TAB')
@@ -41,5 +55,17 @@ const logout=()=>{
   color: var(--el-color-primary);
   display: flex;
   align-items: center;
+}
+
+.el-dropdown-menu .el-dropdown-menu__item a {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.el-dropdown-menu .el-dropdown-menu__item a:hover {
+  color: var(--el-color-primary);
 }
 </style>

@@ -6,6 +6,7 @@ import json
 from datetime import datetime
 
 from .models import SysRole, SysRoleSerializer
+from menu.models import SysRoleMenu
 
 
 # 角色模块首页视图
@@ -142,6 +143,7 @@ class RoleActionView(View):
     def delete(self, request):
         """
         删除角色（批量删除）
+        在删除角色前先清理相关的菜单权限关联和用户角色关联
         """
         try:
             # 解析请求体中的ID列表
@@ -153,8 +155,40 @@ class RoleActionView(View):
                     'message': '请求参数格式错误'
                 })
             
-            # 批量删除角色
-            deleted_count = SysRole.objects.filter(id__in=ids).delete()[0]
+            # 检查是否包含受保护的角色（如管理员角色）
+            protected_roles = SysRole.objects.filter(id__in=ids, code='admin')
+            if protected_roles.exists():
+                return JsonResponse({
+                    'code': 400,
+                    'message': '不能删除管理员角色'
+                })
+            
+            deleted_count = 0
+            
+            # 逐个删除角色，先清理关联数据
+            for role_id in ids:
+                try:
+                    # 检查角色是否存在
+                    role = SysRole.objects.get(id=role_id)
+                    
+                    # 删除该角色的菜单权限关联
+                    SysRoleMenu.objects.filter(role_id=role_id).delete()
+                    
+                    # 删除该角色的用户关联（导入SysUserRole）
+                    from .models import SysUserRole
+                    SysUserRole.objects.filter(role_id=role_id).delete()
+                    
+                    # 删除角色本身
+                    role.delete()
+                    deleted_count += 1
+                    
+                except SysRole.DoesNotExist:
+                    # 角色不存在，跳过
+                    continue
+                except Exception as e:
+                    # 记录单个角色删除失败的错误
+                    print(f"删除角色 {role_id} 失败: {str(e)}")
+                    continue
             
             return JsonResponse({
                 'code': 200,
@@ -227,12 +261,8 @@ class RoleMenuView(View):
                     'message': '角色不存在'
                 })
             
-            # 这里需要根据实际的角色菜单关联表来查询
-            # 暂时返回空列表，您可以根据实际的数据库表结构来实现
-            menu_id_list = []
-            
-            # TODO: 实现角色菜单权限查询逻辑
-            # 例如：SysRoleMenu.objects.filter(role_id=role_id).values_list('menu_id', flat=True)
+            # 查询角色已分配的菜单权限ID列表
+            menu_id_list = SysRoleMenu.objects.filter(role_id=role_id).values_list('menu_id', flat=True)
             
             return JsonResponse({
                 'code': 200,
@@ -277,13 +307,12 @@ class RoleGrantView(View):
                     'message': '角色不存在'
                 })
             
-            # TODO: 实现角色菜单权限分配逻辑
             # 1. 删除角色原有的菜单权限
-            # SysRoleMenu.objects.filter(role_id=role_id).delete()
-            # 
+            SysRoleMenu.objects.filter(role_id=role_id).delete()
+            
             # 2. 添加新的菜单权限
-            # for menu_id in menu_ids:
-            #     SysRoleMenu.objects.create(role_id=role_id, menu_id=menu_id)
+            for menu_id in menu_ids:
+                SysRoleMenu.objects.create(role_id=role_id, menu_id=menu_id)
             
             return JsonResponse({
                 'code': 200,
@@ -295,3 +324,29 @@ class RoleGrantView(View):
                 'code': 500,
                 'message': f'权限分配失败: {str(e)}'
             })
+
+# 根据角色查询菜单权限
+class MenusView(View):
+
+    def get(self, request):
+        id = request.GET.get("id")
+        menuList = SysRoleMenu.objects.filter(role_id=id).values("menu_id")
+        menuIdList = [m['menu_id'] for m in menuList]
+        print("menuIdList=", menuIdList)
+        return JsonResponse(
+            {'code': 200, 'menuIdList': menuIdList})
+
+
+# 角色权限授权
+class GrantMenu(View):
+
+    def post(self, request):
+        data = json.loads(request.body.decode("utf-8"))
+        role_id = data['id']
+        menuIdList = data['menuIds']
+        print(role_id, menuIdList)
+        SysRoleMenu.objects.filter(role_id=role_id).delete()  # 删除角色菜单关联表中的指定角色数据
+        for menuId in menuIdList:
+            roleMenu = SysRoleMenu(role_id=role_id, menu_id=menuId)
+            roleMenu.save()
+        return JsonResponse({'code': 200})

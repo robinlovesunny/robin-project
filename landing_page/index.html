@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通义灵码 - 智能编码助手</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(45deg, #000036, #2e007a);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-links li {
+            margin-left: 30px;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+        }
+        .main-content {
+            text-align: center;
+        }
+        .tagline {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .description {
+            font-size: 24px;
+            margin-bottom: 40px;
+        }
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .cta-button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+        .install-button {
+            background-color: #444;
+            color: white;
+        }
+        .download-button {
+            background-color: #6a0dad;
+            color: white;
+        }
+        .hero-image {
+            position: relative;
+            margin-top: 50px;
+        }
+        .hero-image img {
+            max-width: 100%;
+            height: auto;
+        }
+        .hero-image::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 20px solid #6a0dad;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">通义灵码</div>
+        <ul class="nav-links">
+            <li><a href="#">首页</a></li>
+            <li><a href="#">社区</a></li>
+            <li><a href="#">校园</a></li>
+            <li><a href="#">价格</a></li>
+            <li><a href="#">文档</a></li>
+            <li><button class="cta-button download-button">下载和安装</button></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div class="hero-image">
+            <img src="https://placehold.co/600x200" alt="通义灵码 AI IDE 来了！">
+        </div>
+        <div class="tagline">通义灵码</div>
+        <div class="description">灵动指间，快码加编，你的智能编码助手</div>
+        <div class="cta-buttons">
+            <button class="cta-button install-button">安装灵码插件</button>
+            <button class="cta-button download-button">下载灵码 IDE</button>
+        </div>
+    </div>
+</body>
+</html>

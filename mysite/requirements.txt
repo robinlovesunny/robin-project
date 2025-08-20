@@ -1,0 +1,8 @@
+Django==5.2
+djangorestframework
+django-cors-headers
+mysqlclient
+graphene-django
+PyJWT
+django-rest-framework-jwt
+python-decouple

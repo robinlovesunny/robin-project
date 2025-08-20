@@ -14,8 +14,29 @@ from django.conf import settings
 
 
 class LoginView(View):
+    """
+    用户登录视图
+    
+    处理用户登录请求，验证用户身份并返回包含访问权限的JWT令牌。
+    包括用户身份验证、角色权限获取、菜单权限构建等功能。
+    
+    Methods:
+        buildTreeMenu: 构建菜单树结构
+        post: 处理POST请求，执行用户登录逻辑
+    """
 
     def buildTreeMenu(self, sysMenuList):
+        """
+        构建菜单树结构
+        
+        将扁平的菜单列表转换为具有父子层级关系的树形结构。
+        
+        Parameters:
+            sysMenuList (list): 菜单对象列表
+        
+        Returns:
+            list: 构建好的菜单树
+        """
         resultMenuList: list[SysMenu] = list()
         for menu in sysMenuList:
             # 寻找子节点
@@ -30,6 +51,22 @@ class LoginView(View):
         return resultMenuList
 
     def post(self, request):
+        """
+        处理用户登录请求
+        
+        验证用户凭证，生成JWT令牌，并返回用户信息、权限菜单等数据。
+        
+        Request:
+            必须通过GET方法发送，包含username和password参数
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码(200表示成功)
+            - token: 生成的JWT令牌
+            - user: 用户基本信息
+            - info: 响应描述
+            - menuList: 用户可访问的菜单列表
+        """
         # 修复：从URL查询参数获取用户名和密码（前端使用qs.stringify发送到URL参数中）
         username = request.GET.get("username")
         password = request.GET.get("password")
@@ -79,8 +116,31 @@ class LoginView(View):
 
 # Create your views here.
 class TestView(View):
+    """
+    测试访问视图
+    
+    用于测试认证后的接口访问权限，返回用户列表数据。
+    需要有效的JWT令牌才能访问。
+    
+    Methods:
+        get: 处理GET请求，返回用户列表
+    """
 
     def get(self, request):
+        """
+        获取用户列表
+        
+        需要有效的JWT令牌进行身份验证。
+        
+        Request:
+            必须包含有效的HTTP_AUTHORIZATION头
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码
+            - info: 响应描述
+            - data: 用户列表数据
+        """
         token = request.META.get('HTTP_AUTHORIZATION')
         if token != None and token != '':
             userList_obj = SysUser.objects.all()
@@ -95,8 +155,27 @@ class TestView(View):
 
 
 class JwtTestView(View):
+    """
+    JWT令牌生成测试视图
+    
+    用于测试JWT令牌生成功能的专用接口。
+    返回预设用户的JWT令牌用于测试目的。
+    
+    Methods:
+        get: 处理GET请求，生成并返回JWT令牌
+    """
 
     def get(self, request):
+        """
+        生成测试用JWT令牌
+        
+        为预设用户(python222/123456)生成JWT令牌。
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码
+            - token: 生成的JWT令牌
+        """
         user = SysUser.objects.get(username='python222', password='123456')
         jwt_payload_handler = api_settings.JWT_PAYLOAD_HANDLER
         jwt_encode_handler = api_settings.JWT_ENCODE_HANDLER
@@ -109,10 +188,38 @@ class JwtTestView(View):
 class SaveView(View):
     """
     用户信息保存视图
-    处理用户基本资料的添加和修改
+    
+    处理用户基本资料的添加和修改操作。
+    支持创建新用户和更新现有用户信息。
+    
+    Methods:
+        post: 处理POST请求，执行用户信息保存操作
     """
 
     def post(self, request):
+        """
+        保存用户信息
+        
+        处理用户添加和修改请求，验证并持久化用户数据。
+        
+        Request:
+            包含用户数据的JSON对象，格式如下:
+            {
+                "id": 用户ID(-1表示新建),
+                "username": 用户名,
+                "password": 密码,
+                "email": 邮箱,
+                "phonenumber": 手机号,
+                "avatar": 头像URL,
+                "status": 状态,
+                "remark": 备注
+            }
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码
+            - info: 响应描述
+        """
         try:
             # 解析请求数据
             data = json.loads(request.body.decode("utf-8"))
@@ -168,11 +275,27 @@ class SaveView(View):
 # 重置密码
 class PasswordView(View):
     """
-    重置密码视图
-    根据用户ID获取对象，修改密码属性，再持久化到数据库，状态更新一样，根据ID获取对象，修改状态，再持久到数据库
-    """
+    密码重置视图
     
+    将指定用户的密码重置为默认值(123456)。
+    
+    Methods:
+        get: 处理GET请求，执行密码重置操作
+    """
+
     def get(self, request):
+        """
+        重置用户密码
+        
+        根据用户ID将密码重置为默认值(123456)。
+        
+        Request:
+            必须包含id参数，表示要重置密码的用户ID
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码(200表示成功)
+        """
         # 从请求参数中获取用户ID
         id = request.GET.get("id")
         
@@ -195,10 +318,30 @@ class PasswordView(View):
 class StatusView(View):
     """
     用户状态修改视图
-    根据用户ID获取对象，修改状态属性，再持久化到数据库
-    """
     
+    修改指定用户的状态(启用/禁用)。
+    
+    Methods:
+        post: 处理POST请求，更新用户状态
+    """
+
     def post(self, request):
+        """
+        更新用户状态
+        
+        根据提供的用户ID和状态值更新用户状态。
+        
+        Request:
+            包含以下字段的JSON对象:
+            {
+                "id": 用户ID,
+                "status": 新的状态值
+            }
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码(200表示成功)
+        """
         # 解析请求数据
         data = json.loads(request.body.decode("utf-8"))
         
@@ -221,10 +364,31 @@ class StatusView(View):
 class ImageView(View):
     """
     头像上传视图
-    处理用户头像文件的上传和保存
+    
+    处理用户头像文件的上传和保存操作。
+    实现安全的文件上传处理，防止文件类型攻击。
+    
+    Methods:
+        post: 处理POST请求，执行文件上传操作
     """
 
     def post(self, request):
+        """
+        上传用户头像
+        
+        处理用户上传的头像文件，验证文件类型并保存到指定位置。
+        返回包含文件信息的JSON响应。
+        
+        Request:
+            必须包含avatar文件字段
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码
+            - title: 保存的文件名
+            - url: 文件访问URL
+            - info: 响应描述
+        """
         file = request.FILES.get('avatar')
         print("接收到的文件:", file)
         
@@ -265,6 +429,14 @@ class ImageView(View):
 
 
 class AvatarView(View):
+    """
+    头像URL更新视图
+    
+    更新用户数据库记录中的头像URL字段。
+    
+    Methods:
+        post: 处理POST请求，更新用户头像URL
+    """
 
     def post(self, request):
         data = json.loads(request.body.decode("utf-8"))
@@ -276,8 +448,35 @@ class AvatarView(View):
         return JsonResponse({'code': 200})
 
 class SearchView(View):
+    """
+    用户搜索视图
+    
+    根据查询条件分页检索用户数据，并返回相关角色信息。
+    
+    Methods:
+        post: 处理POST请求，执行用户搜索操作
+    """
 
     def post(self, request):
+        """
+        执行用户搜索
+        
+        处理分页和查询参数，返回匹配的用户数据及角色信息。
+        
+        Request:
+            包含以下字段的JSON对象:
+            {
+                "pageNum": 当前页码,
+                "pageSize": 每页大小,
+                "query": 查询关键字
+            }
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码(200表示成功)
+            - userList: 当前页的用户数据列表
+            - total: 总记录数
+        """
         data = json.loads(request.body.decode("utf-8"))
         pageNum = data['pageNum']  # 当前页
         pageSize = data['pageSize']  # 每页大小
@@ -308,11 +507,27 @@ class SearchView(View):
 
 class DeleteView(View):
     """
-    用户删除视图
-    删除指定的用户记录，支持单个删除和批量删除
-    """
+    删除操作
     
-    def post(self, request):
+    支持批量删除用户记录，处理用户角色关联数据的级联删除。
+    
+    Methods:
+        delete: 处理DELETE请求，执行批量删除操作
+    """
+
+    def delete(self, request):
+        """
+        批量删除用户记录
+        
+        根据提供的用户ID列表删除用户及其关联的角色数据。
+        
+        Request:
+            包含用户ID列表的JSON数组
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码(200表示成功)
+        """
         try:
             # 解析请求数据
             data = json.loads(request.body.decode("utf-8"))
@@ -378,10 +593,30 @@ class DeleteView(View):
 class CheckUsernameView(View):
     """
     用户名检查视图
-    检查用户名是否已存在，用于前端用户添加时的实时验证
-    """
     
+    验证指定用户名是否已存在，用于注册时的实时检查。
+    
+    Methods:
+        post: 处理POST请求，检查用户名可用性
+    """
+
     def post(self, request):
+        """
+        检查用户名是否存在
+        
+        验证提供的用户名是否已被占用，防止注册重复用户名。
+        
+        Request:
+            包含以下字段的JSON对象:
+            {
+                "username": 要检查的用户名
+            }
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码(200表示可用，500表示已存在)
+            - info: 操作结果描述
+        """
         try:
             # 解析请求数据
             data = json.loads(request.body.decode("utf-8"))
@@ -414,10 +649,28 @@ class CheckUsernameView(View):
 class ActionView(View):
     """
     用户详情获取视图
-    根据用户ID获取用户的详细信息，用于前端编辑用户时的数据回显
-    """
     
+    根据用户ID获取用户的完整信息，用于编辑操作的数据回显。
+    
+    Methods:
+        get: 处理GET请求，获取用户详细信息
+    """
+
     def get(self, request):
+        """
+        获取用户详细信息
+        
+        根据提供的用户ID返回用户的完整信息，用于前端编辑表单的数据填充。
+        
+        Request:
+            必须包含id查询参数
+        
+        Response:
+            JSON响应包含以下字段:
+            - code: 响应码
+            - user: 用户的序列化数据
+            - info: 操作结果描述
+        """
         try:
             # 从URL查询参数获取用户ID
             user_id = request.GET.get('id')

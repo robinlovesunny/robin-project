@@ -24,9 +24,9 @@ import requestUtil,{getServerUrl} from '@/util/request'
 import router from '@/router'
 import store from '@/store'
 
-const currentUser=JSON.parse(sessionStorage.getItem("currentUser"))
-
-// 处理头像URL，如果avatar为null或undefined，使用默认头像
+// 从 sessionStorage 获取 currentUser，如果没有则用空对象，防止报错
+const currentUser = JSON.parse(sessionStorage.getItem("currentUser")) || {}
+// 如果 currentUser.avatar 不存在，则使用默认头像
 const avatarFileName = currentUser.avatar || 'default.jpg'
 const squareUrl = getServerUrl() + 'media/userAvatar/' + avatarFileName
 

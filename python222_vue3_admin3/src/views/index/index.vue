@@ -1,6 +1,6 @@
 <template>
   <div class="home">
-    欢迎使用，python222 通用权限系统 ！
+    欢迎使用，lingma通用权限系统 ！
   </div>
 
 </template>

@@ -1,35 +1,31 @@
-/*
 const { defineConfig } = require('@vue/cli-service')
-
-module.exports = defineConfig({
-  transpileDependencies: true,
-  devServer: {
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8000',
-        changeOrigin: true,
-        pathRewrite: {
-          '^/api': ''
-        }
-      },
-      '/graphql': {
-        target: 'http://127.0.0.1:8000',
-        changeOrigin: true
-      }
-    }
-  }
-})
-*/
-
-const webpack = require('webpack');
-
+const webpack = require('webpack')
 const path = require('path')
+
 function resolve(dir) {
     return path.join(__dirname, dir)
 }
 
-module.exports = {
+module.exports = defineConfig({
+    transpileDependencies: true,
     lintOnSave: false,
+    
+    // 开发服务器配置，包含代理设置
+    devServer: {
+        proxy: {
+            '/api': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true,
+                pathRewrite: {
+                    '^/api': ''
+                }
+            },
+            '/graphql': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true
+            }
+        }
+    },
 
     chainWebpack(config) {
         // 设置 svg-sprite-loader
@@ -79,4 +75,4 @@ module.exports = {
             })
             .end()
     }
-}
+})

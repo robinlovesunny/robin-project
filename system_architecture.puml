@@ -1,0 +1,112 @@
+@startuml
+!define RECTANGLE class
+!define BGCOLOR #EEEEEE
+
+title 系统架构图
+
+skinparam rectangle {
+    BackgroundColor<<frontend>> #FFCCCC
+    BorderColor<<frontend>> #CC0000
+    BackgroundColor<<backend>> #CCCCFF
+    BorderColor<<backend>> #0000CC
+    BackgroundColor<<database>> #CCFFCC
+    BorderColor<<database>> #00CC00
+}
+
+package "前端 (Vue.js)" <<frontend>> {
+    rectangle "Vue Router" as router
+    rectangle "Vuex Store" as store
+    rectangle "Element Plus UI" as element
+    rectangle "Views" as views {
+        rectangle "登录页面" as login
+        rectangle "主页布局" as layout
+        rectangle "用户管理" as userView
+        rectangle "角色管理" as roleView
+        rectangle "菜单管理" as menuView
+        rectangle "部门管理" as deptView
+        rectangle "岗位管理" as postView
+        rectangle "个人中心" as profileView
+    }
+    
+    rectangle "Layout Components" as layoutComp {
+        rectangle "Header" as header
+        rectangle "Sidebar Menu" as sidebar
+        rectangle "Tabs" as tabs
+        rectangle "Footer" as footer
+    }
+}
+
+package "后端 (Django)" <<backend>> {
+    rectangle "Django Core" as django
+    
+    package "Apps" {
+        rectangle "User App" as userApp {
+            rectangle "User Models" as userModels
+            rectangle "User Views" as userViews
+            rectangle "User URLs" as userUrls
+        }
+        
+        rectangle "Role App" as roleApp {
+            rectangle "Role Models" as roleModels
+            rectangle "Role Views" as roleViews
+            rectangle "Role URLs" as roleUrls
+        }
+        
+        rectangle "Menu App" as menuApp {
+            rectangle "Menu Models" as menuModels
+            rectangle "Menu Views" as menuViews
+            rectangle "Menu URLs" as menuUrls
+        }
+    }
+    
+    rectangle "GraphQL" as graphql
+    rectangle "REST API" as restApi
+}
+
+package "数据库 (SQLite)" <<database>> {
+    rectangle "sys_user 表" as sysUser
+    rectangle "sys_role 表" as sysRole
+    rectangle "sys_menu 表" as sysMenu
+    rectangle "sys_user_role 关联表" as userRole
+    rectangle "sys_role_menu 关联表" as roleMenu
+}
+
+' 连接关系
+' 前端内部连接
+login -down-> layout : 认证后跳转
+layout -down-> views : 路由导航
+layout -down-> layoutComp : 组成
+views -down-> router : 路由配置
+store -right-> views : 状态管理
+element -right-> views : UI组件
+
+' 前后端连接
+views -right-> restApi : HTTP请求
+layoutComp -right-> restApi : HTTP请求
+
+' 后端内部连接
+restApi -down-> userViews : 路由分发
+restApi -down-> roleViews : 路由分发
+restApi -down-> menuViews : 路由分发
+userUrls -right-> userViews : URL映射
+roleUrls -right-> roleViews : URL映射
+menuUrls -right-> menuViews : URL映射
+
+userViews -down-> userModels : 数据操作
+roleViews -down-> roleModels : 数据操作
+menuViews -down-> menuModels : 数据操作
+
+graphql -down-> userModels : 数据查询
+graphql -down-> roleModels : 数据查询
+graphql -down-> menuModels : 数据查询
+
+' 数据库连接
+userModels -down-> sysUser : ORM映射
+roleModels -down-> sysRole : ORM映射
+menuModels -down-> sysMenu : ORM映射
+userRole -up-> sysUser : 外键关联
+userRole -up-> sysRole : 外键关联
+roleMenu -up-> sysRole : 外键关联
+roleMenu -up-> sysMenu : 外键关联
+
+@enduml

@@ -5,7 +5,7 @@ from django.core.paginator import Paginator
 import json
 from datetime import datetime
 
-from .models import SysRole, SysRoleSerializer
+from .models import SysRole, SysRoleSerializer, SysUserRole
 from menu.models import SysRoleMenu
 
 

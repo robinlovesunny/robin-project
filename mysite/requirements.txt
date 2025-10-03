@@ -6,3 +6,4 @@ graphene-django
 PyJWT
 djangorestframework-simplejwt
 python-decouple
+Pillow

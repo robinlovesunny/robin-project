@@ -29,10 +29,38 @@
             size="large"
             auto-complete="off"
             placeholder="密码"
+            @keyup.enter="handleLogin"
         >
           <!-- 密码输入框前缀图标 -->
           <template #prefix><svg-icon icon="password" /></template>
         </el-input>
+      </el-form-item>
+
+      <!-- 验证码输入框和图片 -->
+      <el-form-item prop="captcha">
+        <div class="captcha-row">
+          <el-input
+              v-model="loginForm.captcha"
+              type="text"
+              size="large"
+              auto-complete="off"
+              placeholder="验证码"
+              @keyup.enter="handleLogin"
+              class="captcha-input"
+          >
+            <!-- 验证码输入框前缀图标 -->
+            <template #prefix><svg-icon icon="validCode" /></template>
+          </el-input>
+          <div class="captcha-container">
+            <img 
+              :src="captchaUrl" 
+              alt="验证码" 
+              class="captcha-image" 
+              @click="refreshCaptcha"
+              title="点击刷新验证码"
+            >
+          </div>
+        </div>
       </el-form-item>
 
       <!-- 记住密码复选框 -->
@@ -60,7 +88,7 @@
 
 <script setup>
   // 导入Vue 3 Composition API
-  import {ref} from 'vue'
+  import {ref, onMounted} from 'vue'
   // 导入Vue Router
   import { useRouter } from 'vue-router'
   // 导入自定义的HTTP请求工具
@@ -81,7 +109,9 @@
   const loginForm = ref({
     username: '',  // 用户名
     password: '',   // 密码
-    remember: false // 记住密码
+    remember: false, // 记住密码
+    captcha: '', // 验证码
+    captcha_id: '' // 验证码ID
   })
 
   /**
@@ -91,13 +121,50 @@
   const loginRef = ref(null)
 
   /**
+   * 验证码URL
+   */
+  const captchaUrl = ref('')
+
+  /**
    * 登录表单验证规则
    * 定义用户名和密码的验证规则
    */
   const loginRules = {
     username: [{required: true, trigger: "blur", message: "请输入您的账号"}],
-    password: [{required: true, trigger: "blur", message: "请输入您的密码"}]
+    password: [{required: true, trigger: "blur", message: "请输入您的密码"}],
+    captcha: [{required: true, trigger: "blur", message: "请输入验证码"}]
   };
+
+  /**
+   * 刷新验证码
+   */
+  const refreshCaptcha = async () => {
+    try {
+      // 获取验证码ID和图片URL
+      const response = await fetch("http://localhost:8001/user/captcha?get_id=1&t=" + Date.now())
+      if (response.ok) {
+        const data = await response.json()
+        const captchaId = data.captcha_id
+        
+        if (captchaId) {
+          loginForm.value.captcha_id = captchaId
+          console.log('获取到验证码ID:', captchaId)
+          
+          // 使用返回的图片URL
+          captchaUrl.value = "http://localhost:8001" + data.image_url + "&t=" + Date.now()
+        } else {
+          console.warn('未能获取到验证码ID')
+          ElMessage.error('获取验证码ID失败')
+        }
+      } else {
+        console.error('获取验证码请求失败')
+        ElMessage.error('获取验证码失败')
+      }
+    } catch (error) {
+      console.error('获取验证码失败:', error)
+      ElMessage.error('获取验证码失败')
+    }
+  }
 
   /**
    * 处理登录逻辑
@@ -142,11 +209,19 @@
           } else {
             // 登录失败：显示错误消息
             ElMessage.error(data.info)
+            // 刷新验证码
+            refreshCaptcha()
+            // 清空验证码输入
+            loginForm.value.captcha = ''
           }
         } catch (error) {
           // 处理网络请求异常
           console.error("登录请求失败:", error)
           ElMessage.error("网络请求失败，请稍后重试")
+          // 刷新验证码
+          refreshCaptcha()
+          // 清空验证码输入
+          loginForm.value.captcha = ''
         }
       } else {
         // 表单验证失败
@@ -165,7 +240,9 @@
     loginForm.value = {
       username: username === undefined ? loginForm.value.username : username,
       password: password === undefined ? loginForm.value.password : decrypt(password),
-      remember: remember === undefined ? false : Boolean(remember)
+      remember: remember === undefined ? false : Boolean(remember),
+      captcha: '',
+      captcha_id: '' // 重置验证码ID
     };
   }
 
@@ -174,6 +251,11 @@
 
   // 获取Vue Router实例
   const router = useRouter();
+
+  // 组件挂载后刷新验证码
+  onMounted(() => {
+    refreshCaptcha()
+  })
 
 </script>
 
@@ -264,5 +346,39 @@ a {
 .login-code-img {
   height: 40px;              /* 高度 */
   padding-left: 12px;        /* 左内边距 */
+}
+
+/* 验证码行样式 */
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* 验证码输入框样式 */
+.captcha-input {
+  flex: 1;
+}
+
+/* 验证码容器样式 */
+.captcha-container {
+  width: 100px;
+  height: 40px;
+  cursor: pointer;
+  flex-shrink: 0;
+  
+  .captcha-image {
+    width: 100%;
+    height: 100%;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    box-sizing: border-box;
+    object-fit: cover;
+    
+    &:hover {
+      border-color: #409eff;
+    }
+  }
 }
 </style>

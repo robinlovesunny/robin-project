@@ -1,7 +1,9 @@
 import json  # 添加json导入
 import os  # 添加os导入
+import time  # 添加time导入
+import hashlib  # 添加hashlib导入
 from datetime import datetime  # 添加datetime导入
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views import View
 from django.core.paginator import Paginator  # 导入分页器
@@ -11,6 +13,94 @@ from menu.models import SysMenu, SysMenuSerializer
 from role.models import SysRole
 from user.models import SysUser, SysUserSerializer
 from django.conf import settings
+from .captcha import Captcha
+
+# 用于存储验证码的临时字典
+_captcha_storage = {}
+
+
+class CaptchaView(View):
+    """
+    验证码视图
+    
+    生成并返回图像验证码
+    """
+
+    def get(self, request):
+        """
+        生成验证码图片
+        
+        Response:
+            HttpResponse: 包含验证码图片的响应
+        """
+        # 检查是否是获取验证码ID的请求
+        if request.GET.get('get_id') == '1':
+            # 创建验证码实例
+            captcha = Captcha()
+            
+            # 生成验证码和唯一标识符
+            captcha_code = captcha.get_code()
+            timestamp = str(int(time.time()))
+            captcha_id = hashlib.md5(f"{timestamp}{captcha_code}".encode()).hexdigest()[:8]
+            
+            # 将验证码和图片数据都存储在全局字典中
+            expire_time = time.time() + 300  # 5分钟后过期
+            captcha_image = captcha.get_image()
+            
+            # 将图片转为base64存储
+            import base64
+            from io import BytesIO
+            image_buffer = BytesIO()
+            captcha._create_captcha_image().save(image_buffer, 'PNG')
+            image_data = base64.b64encode(image_buffer.getvalue()).decode()
+            
+            _captcha_storage[captcha_id] = {
+                'code': captcha_code.upper(),
+                'expire_time': expire_time,
+                'image_data': image_data
+            }
+            
+            # 清理过期的验证码
+            current_time = time.time()
+            expired_keys = [k for k, v in _captcha_storage.items() if v['expire_time'] < current_time]
+            for key in expired_keys:
+                del _captcha_storage[key]
+                
+            print(f"生成验证码: {captcha_code}, ID: {captcha_id}")
+            
+            # 返回JSON格式的验证码信息
+            return JsonResponse({
+                'captcha_id': captcha_id,
+                'image_url': f'/user/captcha?id={captcha_id}',
+                'timestamp': timestamp
+            })
+        
+        # 根据ID获取验证码图片
+        elif request.GET.get('id'):
+            captcha_id = request.GET.get('id')
+            if captcha_id in _captcha_storage:
+                stored_data = _captcha_storage[captcha_id]
+                
+                # 检查是否过期
+                if time.time() > stored_data['expire_time']:
+                    del _captcha_storage[captcha_id]
+                    return JsonResponse({'error': '验证码已过期'}, status=410)
+                
+                # 返回存储的图片数据
+                import base64
+                image_data = base64.b64decode(stored_data['image_data'])
+                response = HttpResponse(image_data, content_type="image/png")
+                response['Content-Length'] = len(image_data)
+                return response
+            else:
+                return JsonResponse({'error': '验证码不存在'}, status=404)
+        
+        # 默认生成新的验证码图片（兼容性）
+        else:
+            captcha = Captcha()
+            response = captcha.get_image()
+            response['Access-Control-Allow-Origin'] = '*'
+            return response
 
 
 class LoginView(View):
@@ -70,7 +160,39 @@ class LoginView(View):
         # 修复：从URL查询参数获取用户名和密码（前端使用qs.stringify发送到URL参数中）
         username = request.GET.get("username")
         password = request.GET.get("password")
-        print(f"登录尝试 - 用户名: {username}, 密码: {password}")  # 添加调试日志
+        captcha_input = request.GET.get("captcha")
+        captcha_id = request.GET.get("captcha_id")  # 获取验证码ID
+        print(f"登录尝试 - 用户名: {username}, 密码: {password}, 验证码: {captcha_input}, ID: {captcha_id}")
+        
+        # 验证码校验
+        if not captcha_input:
+            print("验证码为空")
+            return JsonResponse({'code': 400, 'info': '请输入验证码！'})
+            
+        if not captcha_id:
+            print("验证码ID为空")
+            return JsonResponse({'code': 400, 'info': '请先获取验证码！'})
+            
+        # 打印当前存储的所有验证码
+        print(f"当前存储的验证码: {list(_captcha_storage.keys())}")
+        
+        if captcha_id not in _captcha_storage:
+            print(f"验证码ID不存在: {captcha_id}")
+            return JsonResponse({'code': 400, 'info': '验证码已过期，请刷新！'})
+            
+        stored_captcha = _captcha_storage[captcha_id]
+        if time.time() > stored_captcha['expire_time']:
+            print(f"验证码已过期: {captcha_id}")
+            del _captcha_storage[captcha_id]
+            return JsonResponse({'code': 400, 'info': '验证码已过期，请刷新！'})
+            
+        if captcha_input.upper() != stored_captcha['code']:
+            print(f"验证码错误: 输入'{captcha_input.upper()}' != 存储'{stored_captcha['code']}'")
+            return JsonResponse({'code': 400, 'info': '验证码错误！'})
+            
+        # 验证成功后删除验证码（一次性使用）
+        del _captcha_storage[captcha_id]
+        print(f"验证码校验通过，已删除: {captcha_id}")
         
         try:
             user = SysUser.objects.get(username=username, password=password)

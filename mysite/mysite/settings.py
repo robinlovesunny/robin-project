@@ -76,6 +76,16 @@ CORS_ALLOW_METHODS = [
     'PATCH',
     'DELETE',
 ]
+# 暴露自定义响应头
+CORS_EXPOSE_HEADERS = [
+    'X-Captcha-ID',
+]
+
+# Session 配置，解决跨域问题
+SESSION_COOKIE_SAMESITE = None
+SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_HTTPONLY = False
+SESSION_SAVE_EVERY_REQUEST = True
 
 ROOT_URLCONF = 'mysite.urls'
 

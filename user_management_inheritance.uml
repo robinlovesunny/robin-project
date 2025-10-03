@@ -1,0 +1,222 @@
+```mermaid
+classDiagram
+    %% Django Model基类继承关系
+    class Model {
+        <<abstract>>
+        +id
+        +save()
+        +delete()
+        +__str__()
+    }
+    
+    class SysUser {
+        +id
+        +username
+        +password
+        +avatar
+        +email
+        +phonenumber
+        +login_date
+        +status
+        +create_time
+        +update_time
+        +remark
+        +__str__()
+    }
+    
+    class SysRole {
+        +id
+        +name
+        +code
+        +create_time
+        +update_time
+        +remark
+    }
+    
+    class SysMenu {
+        +id
+        +name
+        +icon
+        +parent_id
+        +order_num
+        +path
+        +component
+        +menu_type
+        +perms
+        +create_time
+        +update_time
+        +remark
+        +__lt__()
+    }
+    
+    class SysUserRole {
+        +id
+        +role
+        +user
+    }
+    
+    class SysRoleMenu {
+        +id
+        +role
+        +menu
+    }
+    
+    %% Django View基类继承关系
+    class View {
+        <<abstract>>
+        +as_view()
+        +dispatch()
+    }
+    
+    class LoginView {
+        +buildTreeMenu()
+        +post()
+    }
+    
+    class TestView {
+        +get()
+    }
+    
+    class JwtTestView {
+        +get()
+    }
+    
+    class SaveView {
+        +post()
+    }
+    
+    class PasswordView {
+        +get()
+    }
+    
+    class StatusView {
+        +post()
+    }
+    
+    class ImageView {
+        +post()
+    }
+    
+    class AvatarView {
+        +post()
+    }
+    
+    class SearchView {
+        +post()
+    }
+    
+    class DeleteView {
+        +delete()
+    }
+    
+    class CheckUsernameView {
+        +post()
+    }
+    
+    class ActionView {
+        +get()
+        +delete()
+    }
+    
+    class RoleSearchView {
+        +post()
+    }
+    
+    class RoleActionView {
+        +post()
+        +put()
+        +delete()
+    }
+    
+    class RoleDetailView {
+        +get()
+    }
+    
+    class RoleMenuView {
+        +get()
+    }
+    
+    class RoleGrantView {
+        +post()
+    }
+    
+    class MenusView {
+        +get()
+    }
+    
+    class GrantMenu {
+        +post()
+    }
+    
+    class TreeListView {
+        +buildTreeMenu()
+        +get()
+    }
+    
+    %% Serializer继承关系
+    class ModelSerializer {
+        <<abstract>>
+        +create()
+        +update()
+    }
+    
+    class SysUserSerializer {
+        +Meta
+    }
+    
+    class SysRoleSerializer {
+        +Meta
+    }
+    
+    class SysUserRoleSerializer {
+        +Meta
+    }
+    
+    class SysMenuSerializer {
+        +Meta
+        +get_children()
+    }
+    
+    class SysMenuSerializer2 {
+        +Meta
+    }
+    
+    class SysRoleMenuSerializer {
+        +Meta
+    }
+    
+    %% 继承关系定义
+    Model <|-- SysUser
+    Model <|-- SysRole
+    Model <|-- SysMenu
+    Model <|-- SysUserRole
+    Model <|-- SysRoleMenu
+    
+    View <|-- LoginView
+    View <|-- TestView
+    View <|-- JwtTestView
+    View <|-- SaveView
+    View <|-- PasswordView
+    View <|-- StatusView
+    View <|-- ImageView
+    View <|-- AvatarView
+    View <|-- SearchView
+    View <|-- DeleteView
+    View <|-- CheckUsernameView
+    View <|-- ActionView
+    View <|-- RoleSearchView
+    View <|-- RoleActionView
+    View <|-- RoleDetailView
+    View <|-- RoleMenuView
+    View <|-- RoleGrantView
+    View <|-- MenusView
+    View <|-- GrantMenu
+    View <|-- TreeListView
+    
+    ModelSerializer <|-- SysUserSerializer
+    ModelSerializer <|-- SysRoleSerializer
+    ModelSerializer <|-- SysUserRoleSerializer
+    ModelSerializer <|-- SysMenuSerializer
+    ModelSerializer <|-- SysMenuSerializer2
+    ModelSerializer <|-- SysRoleMenuSerializer
+```

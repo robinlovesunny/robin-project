@@ -1,0 +1,69 @@
+@startuml
+' 系统架构图
+skinparam componentStyle rectangle
+
+' 定义样式
+skinparam rectangle {
+    borderColor black
+    borderWidth 1
+    BackGroundColor white
+}
+
+' 定义标题
+title 系统架构图
+
+' 前端层
+package "前端层" {
+    [Vue.js客户端] as frontend
+}
+
+' 后端层
+package "后端层(Django)" {
+    [Django应用] as backend
+    
+    package "功能模块" {
+        [用户管理模块] as user_module
+        [角色管理模块] as role_module 
+        [菜单管理模块] as menu_module
+    }
+    
+    package "核心组件" {
+        [REST API] as rest_api
+        [GraphQL API] as graphql_api
+        [JWT认证] as jwt_auth
+    }
+}
+
+' 数据层
+package "数据层" {
+    [MySQL数据库] as database
+}
+
+' 外部服务
+package "外部服务" {
+    [浏览器] as browser
+}
+
+' 连接关系
+browser --> frontend : 访问
+frontend --> rest_api : API调用(HTTP)
+frontend --> graphql_api : GraphQL查询
+rest_api --> user_module : 调用
+rest_api --> role_module : 调用
+rest_api --> menu_module : 调用
+graphql_api --> user_module : 查询
+graphql_api --> role_module : 查询
+graphql_api --> menu_module : 查询
+user_module --> database : CRUD操作
+role_module --> database : CRUD操作
+menu_module --> database : CRUD操作
+user_module --> jwt_auth : 鉴权
+role_module --> jwt_auth : 鉴权
+menu_module --> jwt_auth : 鉴权
+
+' 注释说明
+note top of frontend : Vue3 + Element Plus\n前端管理界面
+note right of backend : Python Django框架\n提供API服务
+note bottom of database : MySQL 8.0\n存储系统数据
+
+@enduml

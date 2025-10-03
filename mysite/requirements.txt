@@ -4,5 +4,5 @@ django-cors-headers
 mysqlclient
 graphene-django
 PyJWT
-django-rest-framework-jwt
+djangorestframework-simplejwt
 python-decouple

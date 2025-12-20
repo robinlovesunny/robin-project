@@ -141,7 +141,7 @@
   const refreshCaptcha = async () => {
     try {
       // 获取验证码ID和图片URL
-      const response = await fetch("http://localhost:8001/user/captcha?get_id=1&t=" + Date.now())
+      const response = await fetch("http://localhost:8000/user/captcha?get_id=1&t=" + Date.now())
       if (response.ok) {
         const data = await response.json()
         const captchaId = data.captcha_id
@@ -151,7 +151,7 @@
           console.log('获取到验证码ID:', captchaId)
           
           // 使用返回的图片URL
-          captchaUrl.value = "http://localhost:8001" + data.image_url + "&t=" + Date.now()
+          captchaUrl.value = "http://localhost:8000" + data.image_url + "&t=" + Date.now()
         } else {
           console.warn('未能获取到验证码ID')
           ElMessage.error('获取验证码ID失败')

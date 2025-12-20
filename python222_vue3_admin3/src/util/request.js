@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-let baseUrl = "http://localhost:8001/";
+let baseUrl = "http://localhost:8000/";
 // 創建 axios 實例
 const httpService = axios.create({
   baseURL: baseUrl, // 請求前綴

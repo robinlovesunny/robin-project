@@ -4,7 +4,11 @@
 echo "🎨 启动Vue前端服务..."
 
 # 进入Vue项目目录
-cd /Users/jiabin/Desktop/DjangoTest_20250820/python222_vue3_admin3
+# 获取脚本所在目录的父目录作为项目根目录
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+cd "$PROJECT_ROOT/frontend"
 
 # 检查Node.js环境
 echo "🔍 检查Node.js环境:"

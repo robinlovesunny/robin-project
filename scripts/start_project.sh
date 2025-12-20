@@ -2,10 +2,11 @@
 
 echo "🚀 启动Django + Vue.js 项目..."
 
-# 设置项目路径
-PROJECT_ROOT="/Users/jiabin/Desktop/DjangoTest_20250820"
-DJANGO_PATH="$PROJECT_ROOT/mysite"
-VUE_PATH="$PROJECT_ROOT/python222_vue3_admin3"
+# 获取脚本所在目录的父目录作为项目根目录
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+DJANGO_PATH="$PROJECT_ROOT/backend"
+VUE_PATH="$PROJECT_ROOT/frontend"
 
 echo "📍 项目路径: $PROJECT_ROOT"
 echo "📍 Django路径: $DJANGO_PATH"

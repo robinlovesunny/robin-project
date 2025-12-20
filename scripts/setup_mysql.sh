@@ -28,7 +28,7 @@ echo "   mysql -u root -p"
 echo "   CREATE DATABASE unicom CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 echo ""
 echo "4. 如果需要导入测试数据，请执行:"
-echo "   mysql -u root -p unicom < unicom_database_setup.sql"
+echo "   mysql -u root -p unicom < docs/database/unicom_database_setup.sql"
 
 # 测试数据库连接
 echo "🔍 测试数据库连接..."

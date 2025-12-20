@@ -4,7 +4,11 @@
 echo "🚀 启动Django后端服务..."
 
 # 进入Django项目目录
-cd /Users/jiabin/Desktop/DjangoTest_20250820/mysite
+# 获取脚本所在目录的父目录作为项目根目录
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+cd "$PROJECT_ROOT/backend"
 
 # 检查Python环境
 echo "🔍 检查Python环境:"

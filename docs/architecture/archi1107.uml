@@ -1,0 +1,128 @@
+@startuml
+' 设置皮肤参数
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam noteFontSize 10
+
+' 定义组件
+package "前端 Vue.js 应用" {
+    [Vue Admin UI] as frontend
+}
+
+package "Django 后端服务" {
+    [Django Server] as backend
+    
+    package "用户认证模块" {
+        [User Module] as user_module
+        [JWT Authentication] as jwt_auth
+    }
+    
+    package "角色权限模块" {
+        [Role Module] as role_module
+    }
+    
+    package "菜单管理模块" {
+        [Menu Module] as menu_module
+    }
+    
+    package "GraphQL API" {
+        [GraphQL Endpoint] as graphql_api
+    }
+    
+    package "RESTful API" {
+        [REST API Endpoints] as rest_api
+    }
+}
+
+database "MySQL 数据库" {
+    [User Table] as user_table
+    [Role Table] as role_table
+    [Menu Table] as menu_table
+    [User-Role Relation] as user_role_table
+    [Role-Menu Relation] as role_menu_table
+}
+
+' 定义连接关系
+frontend --> rest_api : HTTP 请求
+frontend --> graphql_api : GraphQL 查询
+
+backend --> user_table : ORM 映射
+backend --> role_table : ORM 映射
+backend --> menu_table : ORM 映射
+backend --> user_role_table : ORM 映射
+backend --> role_menu_table : ORM 映射
+
+user_module --> user_table : CRUD 操作
+role_module --> role_table : CRUD 操作
+menu_module --> menu_table : CRUD 操作
+
+user_module --> jwt_auth : 鉴权
+user_module --> user_role_table : 权限查询
+role_module --> user_role_table : 用户角色关联
+role_module --> role_menu_table : 角色菜单关联
+menu_module --> role_menu_table : 权限分配
+
+rest_api --> user_module : 路由映射
+rest_api --> role_module : 路由映射
+rest_api --> menu_module : 路由映射
+
+graphql_api --> user_module : 查询接口
+graphql_api --> role_module : 查询接口
+graphql_api --> menu_module : 查询接口
+
+note top of frontend
+  Vue 3 Admin 前端
+  - 基于 Vue.js 3
+  - Element Plus UI 组件库
+  - Vue Router 路由管理
+  - Vuex 状态管理
+end note
+
+note right of backend
+  Django 后端框架
+  - Django REST Framework
+  - JWT Token 认证
+  - Graphene-Django GraphQL
+  - CORS 跨域支持
+end note
+
+note bottom of user_table
+  用户表 sys_user
+  - id (主键)
+  - username (用户名)
+  - password (密码)
+  - email (邮箱)
+  - avatar (头像)
+  - status (状态)
+end note
+
+note bottom of role_table
+  角色表 sys_role
+  - id (主键)
+  - name (角色名)
+  - code (权限代码)
+end note
+
+note bottom of menu_table
+  菜单表 sys_menu
+  - id (主键)
+  - name (菜单名)
+  - path (路由地址)
+  - component (组件路径)
+  - menu_type (菜单类型)
+end note
+
+note right of user_role_table
+  用户角色关联表 sys_user_role
+  - user_id (外键)
+  - role_id (外键)
+end note
+
+note left of role_menu_table
+  角色菜单关联表 sys_role_menu
+  - role_id (外键)
+  - menu_id (外键)
+end note
+
+@enduml

@@ -47,8 +47,8 @@
 ## 📁 项目结构
 
 ```
-DjangoTest_20250820/
-├── mysite/                          # Django后端项目
+DjangoTest/
+├── backend/                         # Django后端项目
 │   ├── manage.py                   # Django管理命令
 │   ├── requirements.txt            # Python依赖清单
 │   ├── mysite/                     # 项目配置包
@@ -57,43 +57,30 @@ DjangoTest_20250820/
 │   │   ├── schema.py              # GraphQL Schema
 │   │   └── wsgi.py                # WSGI配置
 │   ├── user/                       # 用户管理应用
-│   │   ├── models.py              # 用户模型
-│   │   ├── views.py               # 用户视图
-│   │   ├── urls.py                # 用户路由
-│   │   ├── middleware.py          # JWT认证中间件
-│   │   ├── test_login.py          # 登录功能单元测试
-│   │   └── migrations/            # 数据库迁移文件
 │   ├── role/                       # 角色管理应用
-│   │   ├── models.py              # 角色模型
-│   │   ├── views.py               # 角色视图
-│   │   └── migrations/            # 数据库迁移文件
 │   ├── menu/                       # 菜单管理应用
-│   │   ├── models.py              # 菜单模型
-│   │   ├── views.py               # 菜单视图
-│   │   └── migrations/            # 数据库迁移文件
 │   └── templates/                  # 模板文件
-├── python222_vue3_admin3/           # Vue前端项目
+├── frontend/                        # Vue前端项目
 │   ├── package.json               # npm依赖配置
 │   ├── vue.config.js              # Vue项目配置
 │   ├── public/                    # 静态资源
 │   └── src/                       # 源代码
 │       ├── components/            # 通用组件
 │       ├── views/                 # 页面组件
-│       │   ├── sys/              # 系统管理页面
-│       │   │   ├── user/         # 用户管理
-│       │   │   ├── role/         # 角色管理
-│       │   │   └── menu/         # 菜单管理
-│       │   ├── bsns/             # 业务管理页面
-│       │   └── userCenter/       # 个人中心
 │       ├── router/                # 路由配置
 │       ├── store/                 # Vuex状态管理
 │       ├── util/                  # 工具函数
 │       └── layout/                # 布局组件
-├── landing_page/                    # 项目介绍页面
-├── unicom_database_setup.sql       # 数据库初始化脚本
-├── sql_formatted.sql              # 格式化SQL脚本
-├── verify_admin_login.py          # 管理员账号验证脚本
-└── 项目启动指南.md                 # 原始启动指南
+├── docs/                            # 文档目录
+│   ├── architecture/              # 架构图
+│   ├── database/                  # 数据库脚本
+│   └── tests/                     # 测试工具
+├── scripts/                         # 启动脚本
+│   ├── start_django.sh            # 启动Django后端
+│   ├── start_vue.sh               # 启动Vue前端
+│   ├── start_project.sh           # 一键启动全部服务
+│   └── setup_mysql.sh             # MySQL设置
+└── README.md                        # 项目说明
 ```
 
 ## 🚀 快速开始
@@ -109,14 +96,14 @@ DjangoTest_20250820/
 
 ```bash
 git clone <repository-url>
-cd DjangoTest_20250820
+cd DjangoTest
 ```
 
 ### 2. 后端环境搭建
 
 ```bash
-# 进入Django项目目录
-cd mysite
+# 进入后端项目目录
+cd backend
 
 # 创建虚拟环境 (推荐)
 python3 -m venv venv
@@ -131,7 +118,7 @@ mysql -u root -p
 CREATE DATABASE unicom CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 # 2. 导入初始数据（包含默认管理员账号）
-mysql -u root -p unicom < ../unicom_database_setup.sql
+mysql -u root -p unicom < docs/database/unicom_database_setup.sql
 
 # 执行数据库迁移
 python manage.py migrate
@@ -144,7 +131,7 @@ python manage.py runserver 127.0.0.1:8000
 
 ```bash
 # 新开终端，进入Vue项目目录
-cd python222_vue3_admin3
+cd frontend
 
 # 安装Node.js依赖
 npm install
@@ -244,7 +231,7 @@ devServer: {
 
 1. **添加新应用**:
 ```bash
-cd mysite
+cd backend
 python manage.py startapp your_app_name
 ```
 
@@ -286,7 +273,7 @@ python manage.py createsuperuser
 
 ```bash
 # 运行Django测试
-cd mysite
+cd backend
 python manage.py test
 
 # 运行特定应用测试
@@ -328,7 +315,7 @@ python3 verify_admin_login.py
 
 ```bash
 # 运行Vue测试 (如果配置了)
-cd python222_vue3_admin3
+cd frontend
 npm run test
 ```
 

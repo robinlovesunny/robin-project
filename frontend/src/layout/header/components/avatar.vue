@@ -52,9 +52,31 @@ const logout=()=>{
 <style lang="scss" scoped>
 .el-dropdown-link {
   cursor: pointer;
-  color: var(--el-color-primary);
+  color: rgba(255, 255, 255, 0.85);
   display: flex;
   align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: rgba(102, 126, 234, 0.15);
+    color: #00f2fe;
+  }
+  
+  .el-avatar {
+    border: 2px solid rgba(102, 126, 234, 0.5);
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  }
+  
+  .el-icon {
+    color: rgba(255, 255, 255, 0.6);
+    transition: transform 0.3s ease;
+  }
+  
+  &:hover .el-icon {
+    transform: rotate(180deg);
+  }
 }
 
 .el-dropdown-menu .el-dropdown-menu__item a {

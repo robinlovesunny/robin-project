@@ -19,9 +19,8 @@
     width: 100%;
     height: 60px;
     overflow: hidden;
-    background-color: #F5F5F5;
-    box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
-    padding: 0 16px;
+    background: transparent;
+    padding: 0 20px;
     display: flex;
     align-items: center;
     box-sizing: border-box;
@@ -37,9 +36,29 @@
         display: inline-block;
         margin-left: 18px;
         font-size: 22px;
-        color: #5a5e66;
+        color: rgba(255, 255, 255, 0.75);
         box-sizing: border-box;
         cursor: pointer;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          color: #00f2fe;
+        }
+      }
+    }
+    
+    /* 面包屑文字颜色 */
+    :deep(.el-breadcrumb__inner),
+    :deep(.el-breadcrumb__separator) {
+      color: rgba(255, 255, 255, 0.6) !important;
+    }
+    
+    :deep(.el-breadcrumb__inner.is-link) {
+      color: rgba(255, 255, 255, 0.8) !important;
+      transition: color 0.3s ease;
+      
+      &:hover {
+        color: #00f2fe !important;
       }
     }
   }

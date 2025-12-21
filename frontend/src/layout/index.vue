@@ -53,33 +53,60 @@ onMounted(() => {
 <style lang="scss" scoped>
 .layout-container {
   height: 100vh;
+  background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #1a1a2e 100%);
+  background-size: 400% 400%;
+  animation: bg-gradient 20s ease infinite;
   
   .sidebar {
-    background-color: #2d3a4b;
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
     overflow-y: auto;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
   }
   
   .header {
     padding: 0;
-    background-color: #F5F5F5;
-    border-bottom: 1px solid #e6e6e6;
+    background: linear-gradient(90deg, rgba(26, 26, 46, 0.95), rgba(22, 33, 62, 0.95));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
   }
   
   .tabs-container {
-    background-color: #fff;
-    border-bottom: 1px solid #e6e6e6;
+    background: rgba(26, 26, 46, 0.9);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
   }
   
   .main-content {
-    background-color: #f0f2f5;
+    background: linear-gradient(180deg, rgba(22, 33, 62, 0.3) 0%, rgba(15, 52, 96, 0.2) 100%);
     overflow-y: auto;
+    position: relative;
+    
+    /* 内容区域轻微光晕效果 */
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 100px;
+      background: linear-gradient(180deg, rgba(102, 126, 234, 0.03) 0%, transparent 100%);
+      pointer-events: none;
+    }
   }
   
   .footer {
     padding: 10px 20px;
-    background-color: #fff;
-    border-top: 1px solid #e6e6e6;
+    background: linear-gradient(90deg, rgba(26, 26, 46, 0.95), rgba(22, 33, 62, 0.95));
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     height: auto;
+    backdrop-filter: blur(10px);
   }
+}
+
+/* 背景渐变动画 */
+@keyframes bg-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
 </style>

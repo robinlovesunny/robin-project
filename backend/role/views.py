@@ -350,3 +350,37 @@ class GrantMenu(View):
             roleMenu = SysRoleMenu(role_id=role_id, menu_id=menuId)
             roleMenu.save()
         return JsonResponse({'code': 200})
+
+
+class UserRoleGrantView(View):
+    """
+    用户角色分配视图类
+    给用户分配普通角色
+    """
+    
+    def post(self, request):
+        """
+        给用户分配角色
+        """
+        try:
+            data = json.loads(request.body)
+            user_id = data.get('userId')
+            role_id = data.get('roleId')
+            
+            if not user_id:
+                return JsonResponse({'code': 400, 'msg': '缺少用户ID'})
+            
+            print(f"分配角色: 用户ID={user_id}, 角色ID={role_id}")
+            
+            # 先删除用户原有的角色
+            SysUserRole.objects.filter(user_id=user_id).delete()
+            
+            # 如果指定了角色ID，则分配新角色
+            if role_id:
+                SysUserRole.objects.create(user_id=user_id, role_id=role_id)
+            
+            return JsonResponse({'code': 200, 'msg': '角色分配成功'})
+            
+        except Exception as e:
+            print(f"角色分配失败: {e}")
+            return JsonResponse({'code': 500, 'msg': f'分配失败: {str(e)}'})

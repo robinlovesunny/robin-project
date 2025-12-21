@@ -11,6 +11,8 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 // 20250518导入border.css和reset.css
 import '@/assets/styles/border.css'
 import '@/assets/styles/reset.css'
+// 导入全局科技感主题样式
+import '@/assets/styles/theme.scss'
 
 
 

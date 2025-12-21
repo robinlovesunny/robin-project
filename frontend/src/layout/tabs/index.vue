@@ -87,8 +87,57 @@ watch(store.state, () => {
   font-weight: 600;
 }
 
-.el-tabs--card > .el-tabs__header .el-tabs__item.is-active {
-  background-color: lightgray;
+/* 科技感标签页样式 */
+.demo-tabs .el-tabs__header {
+  margin: 0;
+  border: none;
+}
+
+.demo-tabs .el-tabs__nav {
+  border: none !important;
+}
+
+.demo-tabs .el-tabs__item {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  padding: 0 20px !important;
+  height: 40px;
+  line-height: 40px;
+  transition: all 0.3s ease !important;
+}
+
+.demo-tabs .el-tabs__item:hover {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.demo-tabs .el-tabs__item.is-active {
+  background: rgba(102, 126, 234, 0.2) !important;
+  color: #00f2fe !important;
+  border-radius: 6px 6px 0 0;
+  position: relative;
+}
+
+.demo-tabs .el-tabs__item.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, #667eea, #00f2fe);
+  border-radius: 1px;
+}
+
+.demo-tabs .el-tabs__item .is-icon-close {
+  color: rgba(255, 255, 255, 0.4) !important;
+  transition: all 0.3s ease;
+}
+
+.demo-tabs .el-tabs__item .is-icon-close:hover {
+  color: #f56c6c !important;
+  background: rgba(245, 108, 108, 0.2) !important;
 }
 
 .el-main {

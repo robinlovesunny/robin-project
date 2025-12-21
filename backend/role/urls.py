@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from .views import RoleSearchView, RoleActionView, RoleDetailView, RoleMenuView, RoleGrantView
+from .views import RoleSearchView, RoleActionView, RoleDetailView, RoleMenuView, RoleGrantView, UserRoleGrantView
 
 urlpatterns = [
     path('', views.index, name='role_index'),
@@ -14,5 +14,7 @@ urlpatterns = [
     path('menus', RoleMenuView.as_view(), name='role_menus'),
     # 角色权限分配API - 分配角色菜单权限
     path('grant', RoleGrantView.as_view(), name='role_grant'),
+    # 用户角色分配API
+    path('userGrant', UserRoleGrantView.as_view(), name='user_role_grant'),
     # 其他 URL 配置
 ]

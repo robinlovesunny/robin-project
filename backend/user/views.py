@@ -18,6 +18,100 @@ from .captcha import Captcha
 # 用于存储验证码的临时字典
 _captcha_storage = {}
 
+# 用于存储行为验证token
+_behavior_tokens = {}
+
+
+class BehaviorCaptchaView(View):
+    """
+    无感验证码视图
+    
+    基于用户行为分析的验证码，用户无需手动输入
+    通过分析鼠标移动、键盘输入等行为判断是否为真人
+    """
+    
+    def post(self, request):
+        """
+        验证用户行为数据
+        
+        分析用户行为特征，生成验证token
+        """
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+            
+            # 获取行为数据
+            mouse_moves = data.get('mouse_moves', 0)  # 鼠标移动次数
+            key_presses = data.get('key_presses', 0)  # 键盘按键次数
+            time_spent = data.get('time_spent', 0)    # 页面停留时间(毫秒)
+            mouse_path = data.get('mouse_path', [])   # 鼠标轨迹点
+            
+            # 行为分析：判断是否为真人
+            is_human = self._analyze_behavior(
+                mouse_moves, key_presses, time_spent, mouse_path
+            )
+            
+            if is_human:
+                # 生成验证token
+                token = hashlib.md5(f"{time.time()}{mouse_moves}{key_presses}".encode()).hexdigest()[:16]
+                expire_time = time.time() + 60  # 60秒后过期
+                
+                _behavior_tokens[token] = {
+                    'expire_time': expire_time,
+                    'verified': True
+                }
+                
+                # 清理过期token
+                current_time = time.time()
+                expired_keys = [k for k, v in _behavior_tokens.items() if v['expire_time'] < current_time]
+                for key in expired_keys:
+                    del _behavior_tokens[key]
+                
+                print(f"行为验证通过，生成token: {token}")
+                return JsonResponse({
+                    'code': 200,
+                    'token': token,
+                    'info': '验证通过'
+                })
+            else:
+                print(f"行为验证失败 - moves:{mouse_moves}, keys:{key_presses}, time:{time_spent}")
+                return JsonResponse({
+                    'code': 400,
+                    'info': '行为验证失败，请稍后重试'
+                })
+                
+        except Exception as e:
+            print(f"行为验证异常: {e}")
+            return JsonResponse({'code': 500, 'info': '验证服务异常'})
+    
+    def _analyze_behavior(self, mouse_moves, key_presses, time_spent, mouse_path):
+        """
+        分析用户行为是否像真人
+        
+        真人特征：
+        1. 有鼠标移动
+        2. 有键盘输入（填写用户名密码）
+        3. 页面停留时间合理（不会太快）
+        """
+        print(f"行为分析 - 鼠标:{mouse_moves}, 按键:{key_presses}, 时间:{time_spent}ms")
+        
+        # 降低门槛：鼠标移动≥2次
+        if mouse_moves < 2:
+            print("验证失败: 鼠标移动不足")
+            return False
+        
+        # 降低门槛：按键≥1次
+        if key_presses < 1:
+            print("验证失败: 按键不足")
+            return False
+        
+        # 页面停留至少0.5秒
+        if time_spent < 500:
+            print("验证失败: 停留时间不足")
+            return False
+        
+        print("行为验证通过")
+        return True
+
 
 class CaptchaView(View):
     """
@@ -164,35 +258,27 @@ class LoginView(View):
         captcha_id = request.GET.get("captcha_id")  # 获取验证码ID
         print(f"登录尝试 - 用户名: {username}, 密码: {password}, 验证码: {captcha_input}, ID: {captcha_id}")
         
-        # 验证码校验
-        if not captcha_input:
-            print("验证码为空")
-            return JsonResponse({'code': 400, 'info': '请输入验证码！'})
-            
-        if not captcha_id:
-            print("验证码ID为空")
-            return JsonResponse({'code': 400, 'info': '请先获取验证码！'})
-            
-        # 打印当前存储的所有验证码
-        print(f"当前存储的验证码: {list(_captcha_storage.keys())}")
+        # 无感验证码校验（替代传统图片验证码）
+        behavior_token = request.GET.get("behavior_token")
+        print(f"行为验证token: {behavior_token}")
         
-        if captcha_id not in _captcha_storage:
-            print(f"验证码ID不存在: {captcha_id}")
-            return JsonResponse({'code': 400, 'info': '验证码已过期，请刷新！'})
-            
-        stored_captcha = _captcha_storage[captcha_id]
-        if time.time() > stored_captcha['expire_time']:
-            print(f"验证码已过期: {captcha_id}")
-            del _captcha_storage[captcha_id]
-            return JsonResponse({'code': 400, 'info': '验证码已过期，请刷新！'})
-            
-        if captcha_input.upper() != stored_captcha['code']:
-            print(f"验证码错误: 输入'{captcha_input.upper()}' != 存储'{stored_captcha['code']}'")
-            return JsonResponse({'code': 400, 'info': '验证码错误！'})
-            
-        # 验证成功后删除验证码（一次性使用）
-        del _captcha_storage[captcha_id]
-        print(f"验证码校验通过，已删除: {captcha_id}")
+        if not behavior_token:
+            print("缺少行为验证token")
+            return JsonResponse({'code': 400, 'info': '请完成安全验证！'})
+        
+        if behavior_token not in _behavior_tokens:
+            print(f"行为验证token不存在: {behavior_token}")
+            return JsonResponse({'code': 400, 'info': '安全验证已过期，请刷新页面重试！'})
+        
+        token_data = _behavior_tokens[behavior_token]
+        if time.time() > token_data['expire_time']:
+            print(f"行为验证token已过期: {behavior_token}")
+            del _behavior_tokens[behavior_token]
+            return JsonResponse({'code': 400, 'info': '安全验证已过期，请刷新页面重试！'})
+        
+        # 验证成功后删除token（一次性使用）
+        del _behavior_tokens[behavior_token]
+        print(f"行为验证通过，已删除token: {behavior_token}")
         
         try:
             user = SysUser.objects.get(username=username, password=password)
@@ -348,19 +434,25 @@ class SaveView(View):
             print("接收到的用户数据:", data)
             
             if data.get('id') == -1:  # 添加新用户
-                # 创建新用户的逻辑（如果需要的话）
+                # 创建新用户
                 new_user = SysUser(
                     username=data.get('username'),
                     password=data.get('password'),
                     email=data.get('email'),
                     phonenumber=data.get('phonenumber'),
-                    avatar=data.get('avatar'),
+                    avatar=data.get('avatar') or 'default.jpg',  # 默认头像
                     status=data.get('status', '0'),  # 默认状态为正常
                     create_time=datetime.now(),
                     update_time=datetime.now(),
                     remark=data.get('remark')
                 )
                 new_user.save()
+                
+                # 默认分配普通角色（id=2）
+                from role.models import SysUserRole
+                SysUserRole.objects.create(user_id=new_user.id, role_id=2)
+                print(f"新用户 {new_user.username} 已分配普通角色")
+                
                 return JsonResponse({'code': 200, 'info': '用户添加成功！'})
             else:  # 修改现有用户
                 # 获取现有用户对象
@@ -710,6 +802,44 @@ class DeleteView(View):
         except Exception as e:
             print(f"删除用户时发生错误: {e}")
             return JsonResponse({'code': 500, 'info': '服务器内部错误！'})
+
+
+class UpdateUserPwdView(View):
+    """
+    用户密码修改视图
+    
+    用户自行修改密码，需要验证旧密码
+    """
+
+    def post(self, request):
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+            user_id = data.get('id')
+            old_password = data.get('oldPassword')
+            new_password = data.get('newPassword')
+            
+            print(f"修改密码请求: 用户ID={user_id}")
+            
+            # 获取用户
+            user = SysUser.objects.get(id=user_id)
+            
+            # 验证旧密码
+            if user.password != old_password:
+                return JsonResponse({'code': 500, 'errorInfo': '旧密码错误！'})
+            
+            # 更新密码
+            user.password = new_password
+            user.update_time = datetime.now()
+            user.save()
+            
+            print(f"用户 {user.username} 密码修改成功")
+            return JsonResponse({'code': 200, 'info': '密码修改成功！'})
+            
+        except SysUser.DoesNotExist:
+            return JsonResponse({'code': 404, 'errorInfo': '用户不存在！'})
+        except Exception as e:
+            print(f"修改密码失败: {e}")
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误！'})
 
 
 class CheckUsernameView(View):

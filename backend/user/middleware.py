@@ -11,7 +11,7 @@ class JwtAuthenticationMiddleware(MiddlewareMixin):
 
     def process_request(self, request):
         # 定义不需要token验证的路径白名单
-        white_list = ["/user/login", "/user/captcha"]  # 请求白名单
+        white_list = ["/user/login", "/user/captcha", "/user/behavior-captcha"]  # 请求白名单
         path = request.path
         
         # 检查当前请求路径是否需要token验证

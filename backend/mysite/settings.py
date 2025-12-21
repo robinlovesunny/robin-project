@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'menu.apps.MenuConfig',  # 添加 menu 子模块
     'role.apps.RoleConfig',  # 添加 role 子模块
     'user.apps.UserConfig',  # 添加 user 子模块
+    'intelligence.apps.IntelligenceConfig', # 添加 intelligence 子模块
      # 增加 rest_framework 和 rest_framework_jwt
     'rest_framework',
     'rest_framework_jwt',

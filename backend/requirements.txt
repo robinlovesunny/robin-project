@@ -7,3 +7,6 @@ PyJWT
 djangorestframework-simplejwt
 python-decouple
 Pillow
+cryptography
+requests
+beautifulsoup4

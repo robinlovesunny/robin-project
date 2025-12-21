@@ -42,6 +42,11 @@ const routes = [
         path: '/userCenter',
         name: '个人中心',
         component: () => import('../views/userCenter/index.vue')
+      },
+      {
+        path: '/intelligence/hot-app',
+        name: '热门APP追踪',
+        component: () => import('../views/intelligence/HotAppTracking.vue')
       }
     ]
   },

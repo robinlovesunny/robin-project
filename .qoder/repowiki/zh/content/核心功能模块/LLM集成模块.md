@@ -11,7 +11,15 @@
 - [settings.py](file://backend/mysite/settings.py)
 - [middleware.py](file://backend/user/middleware.py)
 - [requirements.txt](file://backend/requirements.txt)
+- [.env.example](file://backend/.env.example)
 </cite>
+
+## 更新摘要
+**变更内容**
+- 更新了`chat_service.py`中API密钥、基础URL和默认模型的配置方式，现在通过Django settings从环境变量加载
+- 新增了`settings.py`中`QWEN_API_KEY`、`QWEN_BASE_URL`和`QWEN_DEFAULT_MODEL`配置项的说明
+- 更新了安全边界控制章节，强调环境变量管理的安全性优势
+- 在附录中添加了`.env.example`文件作为配置参考
 
 ## 目录
 1. [简介](#简介)
@@ -120,7 +128,7 @@ AX-->>FE : "渲染最终回复"
 
 ### LangChain服务层（chat_service.py）
 - API密钥管理
-  - 服务内部硬编码了API密钥与基础URL，便于快速集成；生产环境建议迁移到环境变量或安全配置中心。
+  - **已更新**：服务不再硬编码API密钥与基础URL，而是通过Django settings从环境变量加载。`QWEN_API_KEY`、`QWEN_BASE_URL`和`QWEN_DEFAULT_MODEL`在`settings.py`中定义，并通过`decouple.config`从环境变量读取，提升了安全性和部署灵活性。
 - 提示词工程
   - 支持传入system_prompt作为系统提示词，自动拼接至消息列表顶部，影响模型行为。
 - 流式响应处理
@@ -362,7 +370,7 @@ REQJS["request.js"] --> FRONT
 
 ### 安全边界与提示词注入防护
 - 密钥与配置
-  - 当前服务内硬编码密钥，建议迁移到环境变量或安全配置中心，避免泄露。
+  - **已更新**：API密钥、基础URL和默认模型现在通过环境变量管理，避免了硬编码带来的安全风险。配置在`settings.py`中通过`decouple.config`从环境变量加载，并在`.env.example`文件中提供了配置模板。这种分离配置的方式提升了部署灵活性和安全性。
 - 提示词工程
   - 使用system_prompt限定角色与任务边界，避免越权指令；对用户输入进行最小必要清洗与长度限制。
 - 传输与鉴权
@@ -374,3 +382,4 @@ REQJS["request.js"] --> FRONT
 - [chat_service.py](file://backend/llm/services/chat_service.py#L1-L124)
 - [middleware.py](file://backend/user/middleware.py#L1-L40)
 - [settings.py](file://backend/mysite/settings.py#L1-L191)
+- [.env.example](file://backend/.env.example)

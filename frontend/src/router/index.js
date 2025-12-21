@@ -47,6 +47,11 @@ const routes = [
         path: '/intelligence/hot-app',
         name: '热门APP追踪',
         component: () => import('../views/intelligence/HotAppTracking.vue')
+      },
+      {
+        path: '/llm/chat',
+        name: 'AI聊天助手',
+        component: () => import('../views/llm/ChatBot.vue')
       }
     ]
   },

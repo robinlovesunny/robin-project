@@ -13,6 +13,30 @@ module.exports = defineConfig({
     // 开发服务器配置，包含代理设置
     devServer: {
         proxy: {
+            '/user': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true
+            },
+            '/role': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true
+            },
+            '/menu': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true
+            },
+            '/intelligence': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true
+            },
+            '/llm': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true
+            },
+            '/media': {
+                target: 'http://127.0.0.1:8000',
+                changeOrigin: true
+            },
             '/api': {
                 target: 'http://127.0.0.1:8000',
                 changeOrigin: true,

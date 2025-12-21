@@ -78,11 +78,6 @@
         </el-button>
       </el-form-item>
     </el-form>
-
-    <!-- 页面底部版权信息 -->
-    <div class="el-login-footer">
-      <span>Copyright © 2013-2025 <a href="http://www.python222.com" target="_blank">python222.com</a> 版权所有.</span>
-    </div>
   </div>
 </template>
 
@@ -140,8 +135,8 @@
    */
   const refreshCaptcha = async () => {
     try {
-      // 获取验证码ID和图片URL
-      const response = await fetch("http://localhost:8000/user/captcha?get_id=1&t=" + Date.now())
+      // 获取验证码ID和图片URL（使用代理路径，避免跨域问题）
+      const response = await fetch("/user/captcha?get_id=1&t=" + Date.now())
       if (response.ok) {
         const data = await response.json()
         const captchaId = data.captcha_id
@@ -150,8 +145,8 @@
           loginForm.value.captcha_id = captchaId
           console.log('获取到验证码ID:', captchaId)
           
-          // 使用返回的图片URL
-          captchaUrl.value = "http://localhost:8000" + data.image_url + "&t=" + Date.now()
+          // 使用代理路径获取图片
+          captchaUrl.value = data.image_url + "&t=" + Date.now()
         } else {
           console.warn('未能获取到验证码ID')
           ElMessage.error('获取验证码ID失败')
@@ -275,11 +270,31 @@ a {
   background-size: cover;     /* 背景图片覆盖整个容器 */
 }
 
-/* 页面标题样式 */
+/* 页面标题样式 - 彩色渐变动画效果 */
 .title {
   margin: 0px auto 30px auto;  /* 外边距设置 */
   text-align: center;          /* 文字居中 */
-  color: #707070;             /* 文字颜色 */
+  font-weight: bold;           /* 字体加粗 */
+  font-size: 24px;             /* 字体大小 */
+  background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe, #667eea);
+  background-size: 300% 100%;  /* 背景放大用于动画 */
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-flow 4s ease infinite;  /* 渐变动画 */
+}
+
+/* 渐变流动动画 */
+@keyframes gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 /* 登录表单容器样式 */

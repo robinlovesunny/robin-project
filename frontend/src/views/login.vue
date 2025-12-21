@@ -5,7 +5,7 @@
     <!-- 登录表单容器，使用Element Plus的表单组件 -->
     <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
       <!-- 页面标题 -->
-      <h3 class="title">后台管理系统</h3>
+      <h3 class="title">Robin Agent System</h3>
 
       <!-- 用户名输入框 -->
       <el-form-item prop="username">
@@ -64,7 +64,7 @@
       </el-form-item>
 
       <!-- 记住密码复选框 -->
-      <el-checkbox v-model="loginForm.remember" style="margin:0px 0px 25px 0px;">记住密码</el-checkbox>
+      <el-checkbox v-model="loginForm.remember" class="remember-checkbox" style="margin:0px 0px 25px 0px;">记住密码</el-checkbox>
 
       <!-- 登录按钮 -->
       <el-form-item style="width:100%;">
@@ -379,6 +379,14 @@ a {
     &:hover {
       border-color: #409eff;
     }
+  }
+}
+
+/* 记住密码复选框标签样式 */
+.remember-checkbox {
+  :deep(.el-checkbox__label) {
+    font-size: 12px;  /* 字体调小 */
+    font-weight: normal;  /* 不加粗 */
   }
 }
 </style>

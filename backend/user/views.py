@@ -11,7 +11,7 @@ from rest_framework_jwt.settings import api_settings
 
 from menu.models import SysMenu, SysMenuSerializer
 from role.models import SysRole
-from user.models import SysUser, SysUserSerializer
+from user.models import SysUser, SysUserSerializer, SysUserPost
 from django.conf import settings
 from .captcha import Captcha
 
@@ -420,7 +420,9 @@ class SaveView(View):
                 "phonenumber": 手机号,
                 "avatar": 头像URL,
                 "status": 状态,
-                "remark": 备注
+                "remark": 备注,
+                "dept_id": 部门ID,
+                "post_ids": 岗位ID列表
             }
         
         Response:
@@ -444,9 +446,15 @@ class SaveView(View):
                     status=data.get('status', '0'),  # 默认状态为正常
                     create_time=datetime.now(),
                     update_time=datetime.now(),
-                    remark=data.get('remark')
+                    remark=data.get('remark'),
+                    dept_id=data.get('dept_id') or None  # 部门关联
                 )
                 new_user.save()
+                
+                # 保存用户-岗位关联（多对多）
+                post_ids = data.get('post_ids', [])
+                for post_id in post_ids:
+                    SysUserPost.objects.create(user_id=new_user.id, post_id=post_id)
                 
                 # 默认分配普通角色（id=2）
                 from role.models import SysUserRole
@@ -460,7 +468,7 @@ class SaveView(View):
                 try:
                     user = SysUser.objects.get(id=user_id)
                     
-                    # 只更新前端传递的字段
+                    # 更新前端传递的字段
                     if 'email' in data:
                         user.email = data['email']
                     if 'phonenumber' in data:
@@ -469,10 +477,18 @@ class SaveView(View):
                         user.avatar = data['avatar']
                     if 'remark' in data:
                         user.remark = data['remark']
+                    if 'dept_id' in data:
+                        user.dept_id = data['dept_id'] or None
                     
                     # 更新修改时间
                     user.update_time = datetime.now()
                     user.save()
+                    
+                    # 更新用户-岗位关联（先删后增）
+                    if 'post_ids' in data:
+                        SysUserPost.objects.filter(user_id=user_id).delete()
+                        for post_id in data['post_ids']:
+                            SysUserPost.objects.create(user_id=user_id, post_id=post_id)
                     
                     print(f"用户 {user.username} 的信息已更新")
                     return JsonResponse({'code': 200, 'info': '用户信息修改成功！'})
@@ -704,6 +720,22 @@ class SearchView(View):
             userId = user['id']
             # 转换status字段为整数类型，确保前端开关组件正常工作
             user['status'] = int(user['status']) if user['status'] is not None else 0
+            
+            # 获取部门名称
+            if user.get('dept_id'):
+                from bsns.models import SysDept
+                try:
+                    dept = SysDept.objects.get(id=user['dept_id'])
+                    user['dept_name'] = dept.name
+                except:
+                    user['dept_name'] = None
+            else:
+                user['dept_name'] = None
+            
+            # 获取岗位列表
+            user_posts = SysUserPost.objects.filter(user_id=userId)
+            post_list = [{'id': up.post.id, 'name': up.post.name} for up in user_posts]
+            user['postList'] = post_list
             
             roleList = SysRole.objects.raw(
                 "SELECT id,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=" + str(
@@ -938,6 +970,10 @@ class ActionView(View):
                 
                 # 序列化用户数据
                 user_data = SysUserSerializer(user).data
+                
+                # 获取岗位ID列表
+                user_posts = SysUserPost.objects.filter(user_id=user_id)
+                user_data['post_ids'] = [up.post_id for up in user_posts]
                 
                 print(f"返回用户 {user.username} 的详细信息")
                 

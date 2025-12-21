@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'user.apps.UserConfig',  # 添加 user 子模块
     'intelligence.apps.IntelligenceConfig', # 添加 intelligence 子模块
     'llm.apps.LlmConfig',  # 添加 LLM 聊天机器人模块
+    'bsns.apps.BsnsConfig',  # 添加组织管理模块（部门/岗位）
      # 增加 rest_framework 和 rest_framework_jwt
     'rest_framework',
     'rest_framework_jwt',

@@ -22,7 +22,18 @@
         </template>
       </el-table-column>
       <el-table-column prop="username" label="用户名" width="100" align="center"/>
-      <el-table-column prop="roles" label="拥有角色" width="200" align="center">
+      <el-table-column prop="dept_name" label="部门" width="120" align="center">
+        <template v-slot="scope">
+          <span>{{ scope.row.dept_name || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="postList" label="岗位" width="200" align="center">
+        <template v-slot="scope">
+          <el-tag size="small" type="success" v-for="item in scope.row.postList" :key="item.id" style="margin: 2px;">{{ item.name }}</el-tag>
+          <span v-if="!scope.row.postList || scope.row.postList.length === 0">-</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="roles" label="拥有角色" width="150" align="center">
         <template v-slot="scope">
           <el-tag size="small" type="warning" v-for="item in scope.row.roleList"> {{ item.name }}</el-tag>
         </template>

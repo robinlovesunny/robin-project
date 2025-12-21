@@ -38,6 +38,24 @@
         </el-radio-group>
       </el-form-item>
 
+      <el-form-item label="所属部门">
+        <el-tree-select
+          v-model="form.dept_id"
+          :data="deptOptions"
+          :props="{ label: 'name', value: 'id', children: 'children' }"
+          placeholder="请选择部门"
+          clearable
+          check-strictly
+          style="width: 100%"
+        />
+      </el-form-item>
+
+      <el-form-item label="所属岗位">
+        <el-select v-model="form.post_ids" multiple placeholder="请选择岗位" style="width: 100%">
+          <el-option v-for="post in postOptions" :key="post.id" :label="post.name" :value="post.id" />
+        </el-select>
+      </el-form-item>
+
 
       <el-form-item label="备注" prop="remark">
         <el-input v-model="form.remark" type="textarea" :rows="4"/>
@@ -88,8 +106,30 @@ const form = ref({
   status: 1,
   phonenumber: "",
   email: "",
-  remark: ""
+  remark: "",
+  dept_id: null,
+  post_ids: []
 })
+
+// 部门和岗位选项
+const deptOptions = ref([])
+const postOptions = ref([])
+
+// 加载部门和岗位数据
+const loadDeptAndPost = async () => {
+  // 加载部门树
+  const deptRes = await requestUtil.get("bsns/dept/list")
+  if (deptRes.data.code == 200) {
+    deptOptions.value = deptRes.data.deptList
+  }
+  // 加载岗位列表
+  const postRes = await requestUtil.get("bsns/post/all")
+  if (postRes.data.code == 200) {
+    postOptions.value = postRes.data.postList
+  }
+}
+
+loadDeptAndPost()
 
 
 const checkUsername = async (rule, value, callback) => {
@@ -146,7 +186,9 @@ watch(
           status: 1,
           phonenumber: "",
           email: "",
-          remark: ""
+          remark: "",
+          dept_id: null,
+          post_ids: []
         }
 
       }
@@ -182,5 +224,5 @@ const handleConfirm = () => {
 </script>
 
 <style scoped>
-
+/* 组件特定样式 */
 </style>

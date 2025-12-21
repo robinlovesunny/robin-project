@@ -65,7 +65,6 @@ const logout=()=>{
   }
   
   .el-avatar {
-    border: 2px solid rgba(102, 126, 234, 0.5);
     box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
   }
   

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+from decouple import config
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -21,10 +22,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-58yy@j==)qqo2c*@(sd&v15riaq8c5)ay!bj*twku(0hpoht))'
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-58yy@j==)qqo2c*@(sd&v15riaq8c5)ay!bj*twku(0hpoht))')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DEBUG', default=True, cast=bool)
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0']
 
@@ -187,4 +188,9 @@ MEDIA_URL = 'media/'
 GRAPHENE = {
     'SCHEMA': 'mysite.schema.schema'  # 指向您的 schema 文件
 }
+
+# 阿里云通义千问 API 配置
+QWEN_API_KEY = config('QWEN_API_KEY', default='')
+QWEN_BASE_URL = config('QWEN_BASE_URL', default='https://dashscope.aliyuncs.com/compatible-mode/v1')
+QWEN_DEFAULT_MODEL = config('QWEN_DEFAULT_MODEL', default='qwen3-max')
 

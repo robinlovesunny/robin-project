@@ -1,30 +1,26 @@
 """
 LangChain 聊天服务
-基于阿里云通义千问 (Qwen) 模型，使用 OpenAI 兼容模式
-支持流式输出、对话历史记忆，可扩展 RAG 和检索功能
+基于阿里云通义千问 (Qwen) 模型,使用 OpenAI 兼容模式
+支持流式输出、对话历史记忆,可扩展 RAG 和检索功能
 """
 from typing import Generator, List, Dict, Optional
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+from django.conf import settings
 
 
 class ChatService:
     """聊天服务类 - 封装 LangChain 与通义千问的交互"""
     
-    # 阿里云通义千问配置
-    API_KEY = "sk-2b88c624bb4748e8b058f49a9d4c33f1"
-    BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-    DEFAULT_MODEL = "qwen3-max"
-    
     def __init__(self, model: str = None, temperature: float = 0.7):
         """
         初始化聊天服务
-        
+                
         Args:
-            model: 模型名称，默认使用 qwen3-max
-            temperature: 温度参数，控制回复的随机性
+            model: 模型名称,默认使用 settings 中的配置
+            temperature: 温度参数,控制回复的随机性
         """
-        self.model = model or self.DEFAULT_MODEL
+        self.model = model or settings.QWEN_DEFAULT_MODEL
         self.temperature = temperature
         self._client = None
         
@@ -34,8 +30,8 @@ class ChatService:
         if self._client is None:
             self._client = ChatOpenAI(
                 model=self.model,
-                api_key=self.API_KEY,
-                base_url=self.BASE_URL,
+                api_key=settings.QWEN_API_KEY,
+                base_url=settings.QWEN_BASE_URL,
                 temperature=self.temperature,
                 streaming=True,
             )

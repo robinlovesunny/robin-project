@@ -2,7 +2,7 @@
   <div class="chat-container">
     <!-- 标题区域 -->
     <div class="chat-header">
-      <h1 class="chat-title">你好，我是千问</h1>
+      <h1 class="chat-title">你好，我是Robin</h1>
     </div>
 
     <!-- 消息列表区域 -->
@@ -40,32 +40,11 @@
           type="textarea"
           :rows="1"
           :autosize="{ minRows: 1, maxRows: 4 }"
-          placeholder="向千问提问"
+          placeholder="向Robin提问"
           @keydown.enter.native="handleEnter"
           :disabled="isLoading"
         ></el-input>
-        
-        <!-- 功能按钮组 -->
-        <div class="action-buttons">
-          <el-button type="text" class="action-btn" title="深度思考">
-            <i class="el-icon-aim"></i> 深度思考
-          </el-button>
-          <el-button type="text" class="action-btn" title="深度研究">
-            <i class="el-icon-search"></i> 深度研究
-          </el-button>
-          <el-button type="text" class="action-btn" title="代码">
-            <i class="el-icon-s-platform"></i> 代码
-          </el-button>
-          <el-button type="text" class="action-btn" title="图像">
-            <i class="el-icon-picture-outline"></i> 图像
-          </el-button>
-          <el-button type="text" class="action-btn" title="翻译">
-            <i class="el-icon-document"></i> 翻译
-          </el-button>
-          <el-button type="text" class="action-btn">
-            <i class="el-icon-more"></i>
-          </el-button>
-        </div>
+
         
         <!-- 发送按钮 -->
         <el-button 
@@ -75,7 +54,7 @@
           @click="sendMessage"
           :disabled="isLoading || !inputMessage.trim()"
         >
-          <i class="el-icon-top"></i>
+          <i class="el-icon-s-promotion"></i>
         </el-button>
       </div>
     </div>
@@ -367,43 +346,35 @@ export default {
   box-shadow: none;
 }
 
-.action-buttons {
-  display: flex;
-  gap: 4px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.action-btn {
-  color: #6b7280 !important;
-  font-size: 13px;
-  padding: 6px 12px;
-  border-radius: 16px;
-  background-color: #f3f4f6;
-}
-
-.action-btn:hover {
-  background-color: #e5e7eb;
-}
-
 .send-btn {
   position: absolute;
   right: 12px;
   bottom: 12px;
-  width: 36px;
-  height: 36px;
-  background-color: #e5e7eb;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
-  color: #9ca3af;
+  color: #fff;
+  opacity: 0.5;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 
 .send-btn.active {
-  background-color: #7c3aed;
+  opacity: 1;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: #fff;
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
 }
 
 .send-btn:hover.active {
-  background-color: #6d28d9;
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.send-btn i {
+  font-size: 18px;
 }
 
 .input-wrapper {

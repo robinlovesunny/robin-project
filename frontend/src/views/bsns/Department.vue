@@ -16,20 +16,21 @@
         :default-expand-all="expandAll"
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
         stripe
+        class="custom-table"
         style="width: 100%">
-      <el-table-column prop="name" label="部门名称" min-width="200"/>
       <el-table-column prop="order_num" label="排序" width="80" align="center"/>
+      <el-table-column prop="name" label="部门名称" width="250"/>
       <el-table-column prop="leader" label="负责人" width="120" align="center"/>
       <el-table-column prop="phone" label="联系电话" width="130" align="center"/>
-      <el-table-column prop="status" label="状态" width="100" align="center">
+      <el-table-column prop="status" label="状态" width="200" align="center">
         <template v-slot="{row}">
           <el-switch v-model="row.status" @change="statusChangeHandle(row)" 
                      active-text="正常" inactive-text="停用" 
                      active-value="0" inactive-value="1"></el-switch>
         </template>
       </el-table-column>
-      <el-table-column prop="create_time" label="创建时间" width="180" align="center"/>
-      <el-table-column prop="action" label="操作" width="200" fixed="right" align="center">
+      <el-table-column prop="create_time" label="创建时间" width="260" align="center"/>
+      <el-table-column prop="action" label="操作" width="220" fixed="right" align="center">
         <template v-slot="scope">
           <div class="action-buttons">
             <el-button type="primary" size="small" :icon="Plus" 
@@ -219,7 +220,7 @@ initDeptList()
 }
 
 .header {
-  padding-bottom: 20px;
+  margin-bottom: 24px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -230,7 +231,17 @@ initDeptList()
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.dialog-form {
+  padding: 0 20px;
+  
+  .el-form-item {
+    margin-bottom: 22px;
+  }
 }
 
 @keyframes fadeIn {

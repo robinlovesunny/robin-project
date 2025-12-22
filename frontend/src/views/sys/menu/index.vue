@@ -13,7 +13,7 @@
     <!-- 树形表格 -->
     <el-table
         :data="tableData"
-        style="width: 100%"
+        style="width: 100%; background: var(--content-bg);"
         row-key="id"
         :tree-props="{ children: 'children' }"
         default-expand-all>
@@ -232,9 +232,10 @@ initMenuList()
 }
 
 ::v-deep th.el-table__cell {
-  background-color: #f8f8f9 !important;
-  color: #515a6e;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.1)) !important;
+  color: var(--text-secondary) !important;
   height: 40px;
   font-size: 13px;
+  border-bottom: 1px solid var(--border-color) !important;
 }
 </style>

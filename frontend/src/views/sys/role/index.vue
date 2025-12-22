@@ -16,7 +16,7 @@
     <el-table
         :data="tableData"
         stripe
-        style="width: 100%"
+        style="width: 100%; background: var(--content-bg);"
         @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55"/>
       <el-table-column prop="name" label="角色名" width="100" align="center"/>
@@ -169,11 +169,11 @@ const handleCurrentChange = (pageNum) => {
 
 ::v-deep th.el-table__cell {
   word-break: break-word;
-  background-color: #f8f8f9 !important;
-  color: #515a6e;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.1)) !important;
+  color: var(--text-secondary) !important;
   height: 40px;
   font-size: 13px;
-
+  border-bottom: 1px solid var(--border-color) !important;
 }
 
 .el-tag--small {

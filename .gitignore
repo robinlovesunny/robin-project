@@ -4,6 +4,15 @@ __pycache__
 .DS_Store
 .trae/
 .venv/
+venv/
+backend/venv/
 node_modules/
 dist/
 *.log
+
+# 测试相关
+backend/.coverage
+backend/.coveragerc
+backend/reports/
+backend/pytest.ini
+.qoder/quests/

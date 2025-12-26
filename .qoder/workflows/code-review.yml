@@ -1,0 +1,44 @@
+name: Qoder Auto Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  qoder-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Check PR Size
+        id: check_size
+        run: |
+          # 获取 PR 新增的代码行数
+          LINES_CHANGED=$(jq .pull_request.additions < $GITHUB_EVENT_PATH)
+          echo "代码变更行数: $LINES_CHANGED"
+          # 如果超过 500 行，则跳过审查以控制成本
+          if [ "$LINES_CHANGED" -gt 500 ]; then
+            echo "skip=true" >> $GITHUB_OUTPUT
+          else
+            echo "skip=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Run Qoder Code Review
+        if: steps.check_size.outputs.skip == 'false'
+        uses: QoderAI/qoder-action@v0
+        with:
+          qoder_personal_access_token: ${{ secrets.QODER_PERSONAL_ACCESS_TOKEN }}
+          prompt: |
+            /review-pr
+            REPO:${{ github.repository }} PR_NUMBER:${{ github.event.pull_request.number }}
+            OUTPUT_LANGUAGE: Chinese
+            
+            请严格遵循仓库根目录 AGENTS.md 中定义的"项目代码审查规范"进行审查。

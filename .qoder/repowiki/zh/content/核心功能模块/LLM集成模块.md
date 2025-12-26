@@ -20,6 +20,9 @@
 - 新增了`settings.py`中`QWEN_API_KEY`、`QWEN_BASE_URL`和`QWEN_DEFAULT_MODEL`配置项的说明
 - 更新了安全边界控制章节，强调环境变量管理的安全性优势
 - 在附录中添加了`.env.example`文件作为配置参考
+- **新增了智能聊天界面的欢迎屏、建议提示词功能的说明**
+- **新增了前端Markdown渲染与代码高亮功能的实现细节**
+- **新增了消息复制、重新生成和停止生成等交互功能的描述**
 
 ## 目录
 1. [简介](#简介)
@@ -239,6 +242,43 @@ NET-->>UI : "渲染最终回复"
 章节来源
 - [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L1-L385)
 - [request.js](file://frontend/src/util/request.js#L1-L134)
+
+#### 欢迎屏与建议提示词
+- **欢迎屏设计**：当消息列表为空时，显示欢迎界面，包含AI头像、欢迎标题和副标题，为用户提供直观的初始体验。
+- **建议提示词**：在欢迎界面展示四个示例问题卡片，分别对应代码编写、概念解释、日常对话和建议获取等常见场景。用户点击卡片后，问题文本会自动填充到输入框并触发发送，降低新用户使用门槛。
+- **实现细节**：欢迎屏通过`v-if="messages.length === 0"`条件渲染，示例问题在data中定义为`[suggestions](file://frontend/src/views/llm/ChatBot.vue#L171-L176)`数组，包含图标、标题和实际问题文本。
+
+**更新** 新增了欢迎屏与建议提示词功能，提升用户体验和交互引导。
+
+**Section sources**
+- [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L18-L36)
+- [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L171-L176)
+
+#### Markdown渲染与代码高亮
+- **Markdown解析**：使用`marked`库将AI回复中的Markdown语法转换为HTML，支持加粗、斜体、列表、链接等基本格式。
+- **代码高亮**：集成`highlight.js`库，对代码块进行语法高亮。在`marked.setOptions`中配置`highlight`函数，根据代码语言调用`hljs.highlight`进行高亮渲染。
+- **样式配置**：引入`github.css`作为代码高亮的主题样式，确保代码块具有良好的可读性。
+- **安全处理**：通过`escapeHtml`方法对用户输入进行HTML转义，防止XSS攻击。
+
+**更新** 新增了Markdown渲染与代码高亮功能，提升AI回复的可读性和专业性。
+
+**Section sources**
+- [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L140-L159)
+- [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L397-L409)
+
+#### 消息操作功能
+- **消息复制**：在AI回复的消息气泡中提供"复制"按钮，用户点击后调用`navigator.clipboard.writeText`将消息内容复制到剪贴板，并显示成功提示。
+- **重新生成**：在最后一条AI回复的消息气泡中提供"重新生成"按钮，点击后移除当前回复并使用最后一条用户消息重新发起请求，允许用户获取不同的回答。
+- **停止生成**：在AI正在生成回复时，显示"停止生成"按钮，用户点击后调用`AbortController.abort()`中断SSE流，停止内容生成。
+- **加载状态**：在AI回复生成过程中，显示"正在思考..."的加载动画，包含三个跳动的圆点和文字提示，提升用户体验。
+
+**更新** 新增了消息复制、重新生成和停止生成等交互功能，增强用户对聊天过程的控制力。
+
+**Section sources**
+- [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L71-L87)
+- [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L95-L104)
+- [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L246-L267)
+- [ChatBot.vue](file://frontend/src/views/llm/ChatBot.vue#L270-L276)
 
 ### 数据模型（llm/models.py）
 - Conversation：对话会话，关联用户、标题、创建/更新时间、激活状态。

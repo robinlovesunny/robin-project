@@ -6,8 +6,8 @@ const routes = [
     path: '/',
     name: '主页',
     component: () => import('../layout/index.vue'),
-    redirect:'/index',
-    children:[
+    redirect: '/index',
+    children: [
       {
         path: '/index',
         name: '首页',
@@ -43,10 +43,16 @@ const routes = [
         name: '个人中心',
         component: () => import('../views/userCenter/index.vue')
       },
+
       {
         path: '/intelligence/hot-app',
         name: '热门APP追踪',
         component: () => import('../views/intelligence/HotAppTracking.vue')
+      },
+      {
+        path: '/intelligence/ranking-list',
+        name: '编码大模型榜单',
+        component: () => import('../views/intelligence/RankingList.vue')
       },
       {
         path: '/llm/chat',

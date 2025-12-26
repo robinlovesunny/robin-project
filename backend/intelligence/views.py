@@ -11,6 +11,10 @@ import json
 from bs4 import BeautifulSoup
 from rest_framework.views import APIView
 
+from intelligence.models import AppLeaderboard, SweBenchLeaderboard
+from intelligence.serializers import AppLeaderboardSerializer, SweBenchLeaderboardSerializer
+from django.db import transaction
+
 class AppLeaderboardViewSet(viewsets.ModelViewSet):
     queryset = AppLeaderboard.objects.all().order_by('rank')
     serializer_class = AppLeaderboardSerializer
@@ -25,36 +29,34 @@ class AppLeaderboardViewSet(viewsets.ModelViewSet):
 
 class SweBenchListView(APIView):
     def get(self, request):
-        url = "https://www.swebench.com/"
+        sync_success = False
+        error_msg = ""
+        results = []
+
         try:
+            url = "https://www.swebench.com/"
             response = requests.get(url, timeout=10)
             if response.status_code != 200:
-                return Response({"error": "Failed to fetch SWE-bench"}, status=500)
+                raise Exception(f"Failed to fetch content: {response.status_code}")
             
             soup = BeautifulSoup(response.content, 'html.parser')
-            # Find script containing "bash-only"
             script = soup.find('script', string=lambda t: t and '[{"name": "bash-only"' in t)
             
             if not script:
-                # Fallback: try finding "Claude 4.5 Opus" if exact string format differs
-                script = soup.find('script', string=lambda t: t and "Claude 4.5 Opus" in t)
+                 # Fallback search
+                 script = soup.find('script', string=lambda t: t and "Claude 4.5 Opus" in t)
             
             if not script:
-                return Response({"error": "Data script not found"}, status=404)
+                raise Exception("Data script not found")
             
             script_content = script.string
-            # Look for the start of the main data array
-            # The text found in previous step was top level array: [{"name": "bash-only", ...
-            # We search for `[{` which starts the array
             start_index = script_content.find('[{"name": "bash-only"')
             if start_index == -1:
-                 # Try a more generic start if specific key is missing/changed
                  start_index = script_content.find('[{"name":')
             
             if start_index == -1:
-                 return Response({"error": "JSON start not found"}, status=404)
-                 
-            # Track brackets to find end
+                 raise Exception("JSON start not found")
+
             bracket_count = 0
             end_index = -1
             for i in range(start_index, len(script_content)):
@@ -66,21 +68,89 @@ class SweBenchListView(APIView):
                         end_index = i + 1
                         break
             
-            if end_index != -1:
-                json_str = script_content[start_index:end_index]
-                try:
-                    data = json.loads(json_str)
-                    # Filter for "bash-only" as per request
-                    bash_only_data = next((item for item in data if item["name"] == "bash-only"), None)
-                    
-                    if bash_only_data:
-                        return Response(bash_only_data["results"])
-                    else:
-                        return Response(data) 
-                except json.JSONDecodeError:
-                    return Response({"error": "Failed to decode extracted JSON"}, status=500)
-            else:
-                 return Response({"error": "JSON end not found"}, status=500)
+            if end_index == -1:
+                 raise Exception("JSON end not found")
+
+            json_str = script_content[start_index:end_index]
+            data = json.loads(json_str)
+            
+            # Find bash-only section
+            bash_only_section = next((item for item in data if item["name"] == "bash-only"), None)
+            
+            if not bash_only_section or "results" not in bash_only_section:
+                 raise Exception("Bash-only data not found")
+            
+            raw_items = bash_only_section["results"]
+            
+            # Process items
+            new_objects = []
+            
+            # Helper to calculate resolved rate
+            def get_rate(item):
+                if 'pass_rate' in item:
+                    return item['pass_rate'] * 100
+                elif 'percent_resolved' in item:
+                     return item['percent_resolved']
+                elif 'resolved_rate' in item:
+                     return item['resolved_rate']
+                elif 'per_instance_details' in item:
+                     details = item['per_instance_details']
+                     if not details: return 0.0
+                     resolved = sum(1 for v in details.values() if v.get('resolved'))
+                     return (resolved / len(details)) * 100
+                return 0.0
+
+            # Sort by rate desc to assign rank
+            # Note: The source might be sorted differently, but usually we want high rank = high rate
+            # Let's map first then sort
+            processed_items = []
+            for item in raw_items:
+                rate = get_rate(item)
+                # 安全处理logo字段，可能为None或空列表
+                logo_list = item.get('logo')
+                logo_url = logo_list[0] if logo_list and len(logo_list) > 0 else None
+                
+                processed_items.append({
+                    "name": item.get('name', 'Unknown'),
+                    "rate": rate,
+                    "cost": item.get('instance_cost', 0.0),
+                    "date": item.get('date'),
+                    "version": item.get('mini-swe-agent_version'),
+                    "logo": logo_url,
+                    "is_open_source": item.get('os_model', False)
+                })
+            
+            # Sort descending by rate
+            processed_items.sort(key=lambda x: x['rate'], reverse=True)
+            
+            with transaction.atomic():
+                SweBenchLeaderboard.objects.all().delete()
+                for idx, p_item in enumerate(processed_items):
+                    obj = SweBenchLeaderboard(
+                        rank=idx + 1,
+                        name=p_item['name'],
+                        resolved_rate=p_item['rate'],
+                        instance_cost=p_item['cost'],
+                        date=p_item['date'], # Assuming standard YYYY-MM-DD from source
+                        release_version=p_item['version'],
+                        logo_url=p_item['logo'],
+                        is_open_source=p_item['is_open_source']
+                    )
+                    new_objects.append(obj)
+                SweBenchLeaderboard.objects.bulk_create(new_objects)
+            
+            sync_success = True
+            results = SweBenchLeaderboardSerializer(new_objects, many=True).data
 
         except Exception as e:
-            return Response({"error": str(e)}, status=500)
+            sync_success = False
+            error_msg = str(e)
+            # Fallback
+            qs = SweBenchLeaderboard.objects.all().order_by('rank')
+            results = SweBenchLeaderboardSerializer(qs, many=True).data
+        
+        return Response({
+            "results": results,
+            "sync_success": sync_success,
+            "error_message": error_msg
+        })

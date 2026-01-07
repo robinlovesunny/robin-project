@@ -47,9 +47,9 @@ INSTALLED_APPS = [
     'intelligence.apps.IntelligenceConfig', # 添加 intelligence 子模块
     'llm.apps.LlmConfig',  # 添加 LLM 聊天机器人模块
     'bsns.apps.BsnsConfig',  # 添加组织管理模块（部门/岗位）
-     # 增加 rest_framework 和 rest_framework_jwt
+    'price_scout.apps.PriceScoutConfig',  # 添加报价侠模块
+     # 增加 rest_framework
     'rest_framework',
-    'rest_framework_jwt',
     'graphene_django',  # 添加 GraphQL 支持
     "corsheaders" ,# 添加跨域请求
 ]
@@ -187,6 +187,14 @@ MEDIA_URL = 'media/'
 # GraphQL 配置
 GRAPHENE = {
     'SCHEMA': 'mysite.schema.schema'  # 指向您的 schema 文件
+}
+
+# djangorestframework-simplejwt 配置
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=1),  # access token 有效期
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),  # refresh token 有效期
+    'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
 # 阿里云通义千问 API 配置

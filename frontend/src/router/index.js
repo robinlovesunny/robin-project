@@ -58,6 +58,27 @@ const routes = [
         path: '/llm/chat',
         name: 'AI聊天助手',
         component: () => import('../views/llm/ChatBot.vue')
+      },
+      {
+        path: '/llm/price-scout',
+        name: '报价侠',
+        component: () => import('../views/llm/PriceScout.vue')
+      },
+      {
+        path: '/quotation',
+        name: '询价管理',
+        component: () => import('../views/llm/PriceScout.vue')
+      },
+      {
+        path: '/history',
+        name: '历史记录',
+        component: () => import('../views/llm/PriceScout.vue')
+      },
+      {
+        path: '/price-scout',
+        name: '报价侠模块',
+        component: () => import('../views/llm/PriceScout.vue'),
+        redirect: '/quotation'
       }
     ]
   },

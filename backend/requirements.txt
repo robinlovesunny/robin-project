@@ -10,6 +10,8 @@ Pillow
 cryptography
 requests
 beautifulsoup4
+lxml
+openpyxl
 
 # LangChain 相关依赖
 langchain>=0.3.0

@@ -7,7 +7,7 @@ from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views import View
 from django.core.paginator import Paginator  # 导入分页器
-from rest_framework_jwt.settings import api_settings
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from menu.models import SysMenu, SysMenuSerializer
 from role.models import SysRole
@@ -229,8 +229,8 @@ class LoginView(View):
                     if not hasattr(menu, "children"):
                         menu.children = list()
                     menu.children.append(e)
-            # 判断父节点，添加到集合
-            if menu.parent_id == 0:
+            # 判断父节点，添加到集合（parent_id为0或None的均为一级菜单）
+            if menu.parent_id == 0 or menu.parent_id is None:
                 resultMenuList.append(menu)
         return resultMenuList
 
@@ -284,12 +284,9 @@ class LoginView(View):
             user = SysUser.objects.get(username=username, password=password)
             print(f"找到用户: {user.username}")  # 添加调试日志
             
-            jwt_payload_handler = api_settings.JWT_PAYLOAD_HANDLER
-            jwt_encode_handler = api_settings.JWT_ENCODE_HANDLER
-            # 将用户对象传递进去，获取到该对象的属性值
-            payload = jwt_payload_handler(user)
-            # 将属性值编码成jwt格式的字符串
-            token = jwt_encode_handler(payload)
+            # 使用simplejwt生成token
+            refresh = RefreshToken.for_user(user)
+            token = str(refresh.access_token)
 
             roleList = SysRole.objects.raw(
                 "SELECT id ,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=" + str(
@@ -385,12 +382,9 @@ class JwtTestView(View):
             - token: 生成的JWT令牌
         """
         user = SysUser.objects.get(username='python222', password='123456')
-        jwt_payload_handler = api_settings.JWT_PAYLOAD_HANDLER
-        jwt_encode_handler = api_settings.JWT_ENCODE_HANDLER
-        # 将用户对象传递进去，获取到该对象的属性值
-        payload = jwt_payload_handler(user)
-        # 将属性值编码成jwt格式的字符串
-        token = jwt_encode_handler(payload)
+        # 使用simplejwt生成token
+        refresh = RefreshToken.for_user(user)
+        token = str(refresh.access_token)
         return JsonResponse({'code': 200, 'token': token})
 
 class SaveView(View):

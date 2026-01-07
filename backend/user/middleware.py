@@ -1,7 +1,7 @@
 from django.http import HttpResponse
 from django.utils.deprecation import MiddlewareMixin
-from jwt import ExpiredSignatureError, InvalidTokenError, PyJWTError
-from rest_framework_jwt.settings import api_settings
+from rest_framework_simplejwt.tokens import AccessToken
+from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 
 class JwtAuthenticationMiddleware(MiddlewareMixin):
     """
@@ -22,18 +22,11 @@ class JwtAuthenticationMiddleware(MiddlewareMixin):
             token = request.META.get('HTTP_AUTHORIZATION')
             print("token:", token)
             try:
-                # 获取JWT解码处理器并验证token
-                jwt_decode_handler = api_settings.JWT_DECODE_HANDLER
-                jwt_decode_handler(token)
-            # 处理token过期异常
-            except ExpiredSignatureError:
-                return HttpResponse('Token过期，请重新登录！')
-            # 处理token无效异常
-            except InvalidTokenError:
+                # 使用simplejwt验证token
+                AccessToken(token)
+            # 处理token相关异常
+            except (TokenError, InvalidToken) as e:
                 return HttpResponse('Token验证失败！')
-            # 处理其他JWT相关异常
-            except PyJWTError:
-                return HttpResponse('Token验证异常！')
         else:
             # 白名单路径或媒体文件路径，无需token验证
             print("不需要token验证")

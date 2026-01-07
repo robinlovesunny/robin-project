@@ -117,13 +117,11 @@ def reset_faker_seed():
 @pytest.fixture
 def authenticated_client(client, test_user):
     """提供已认证的客户端"""
-    from rest_framework_jwt.settings import api_settings
+    from rest_framework_simplejwt.tokens import RefreshToken
     
-    jwt_payload_handler = api_settings.JWT_PAYLOAD_HANDLER
-    jwt_encode_handler = api_settings.JWT_ENCODE_HANDLER
-    
-    payload = jwt_payload_handler(test_user)
-    token = jwt_encode_handler(payload)
+    # 使用simplejwt生成token
+    refresh = RefreshToken.for_user(test_user)
+    token = str(refresh.access_token)
     
     client.defaults['HTTP_AUTHORIZATION'] = f'Bearer {token}'
     return client

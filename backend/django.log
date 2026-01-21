@@ -1,27 +1,21 @@
 Watching for file changes with StatReloader
-[24/Sep/2025 08:58:41] "GET /media/userAvatar/default.jpg HTTP/1.1" 304 0
-[24/Sep/2025 08:58:43] "OPTIONS /user/login?username=admin&password=123456&remember=true HTTP/1.1" 200 0
-[24/Sep/2025 08:58:43] "POST /user/login?username=admin&password=123456&remember=true HTTP/1.1" 200 2640
-[24/Sep/2025 08:58:43] "GET /media/userAvatar/20250531115024.jpg HTTP/1.1" 200 21798
-[24/Sep/2025 08:58:46] "OPTIONS /user/search HTTP/1.1" 200 0
-/Users/jiabin/Desktop/DjangoTest_20250820/mysite/user/views.py:485: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'user.models.SysUser'> QuerySet.
-  userListPage = Paginator(SysUser.objects.filter(username__icontains=query), pageSize).page(pageNum)
-[24/Sep/2025 08:58:46] "POST /user/search HTTP/1.1" 200 1544
-[24/Sep/2025 08:58:46] "GET /media/userAvatar/20250601135842.jpg HTTP/1.1" 200 21798
-Not Found: /media/userAvatar/null
-[24/Sep/2025 08:58:46] "GET /media/userAvatar/20250601135915.jpg HTTP/1.1" 200 21798
-[24/Sep/2025 08:58:46] "GET /media/userAvatar/null HTTP/1.1" 404 3396
-[24/Sep/2025 08:58:46] "GET /media/userAvatar/20250601135929.jpg HTTP/1.1" 200 21798
-[24/Sep/2025 08:58:50] "OPTIONS /role/search HTTP/1.1" 200 0
-[24/Sep/2025 08:58:50] "POST /role/search HTTP/1.1" 200 429
-[24/Sep/2025 08:58:55] "POST /role/search HTTP/1.1" 200 429
-[24/Sep/2025 08:58:56] "POST /user/search HTTP/1.1" 200 1544
-Not Found: /media/userAvatar/null
-[24/Sep/2025 08:58:56] "GET /media/userAvatar/null HTTP/1.1" 404 3396
+[26/Dec/2025 02:02:45] "POST /user/behavior-captcha HTTP/1.1" 200 78
+[26/Dec/2025 02:02:45] "OPTIONS /user/login?username=admin&password=123456&remember=true&behavior_token=4ff4f0187fbdb0d8 HTTP/1.1" 200 0
+[26/Dec/2025 02:02:45] "POST /user/login?username=admin&password=123456&remember=true&behavior_token=4ff4f0187fbdb0d8 HTTP/1.1" 200 4026
+[26/Dec/2025 02:02:50] "OPTIONS /intelligence/coding-ranking/ HTTP/1.1" 200 0
+[26/Dec/2025 02:02:52] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 1157532
+[26/Dec/2025 02:03:01] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 1157532
+[26/Dec/2025 02:05:30] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 1157532
+[26/Dec/2025 02:06:15] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 1157532
+[26/Dec/2025 02:06:40] "POST /user/behavior-captcha HTTP/1.1" 200 78
+[26/Dec/2025 02:06:40] "OPTIONS /user/login?username=admin&password=123456&remember=true&behavior_token=01e9a6b3d84b7263 HTTP/1.1" 200 0
+[26/Dec/2025 02:06:40] "POST /user/login?username=admin&password=123456&remember=true&behavior_token=01e9a6b3d84b7263 HTTP/1.1" 200 4028
+[26/Dec/2025 02:06:46] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 1157532
+/Users/jiabin/Desktop/DjangoTest/backend/intelligence/views.py changed, reloading.
 Performing system checks...
 
 System check identified no issues (0 silenced).
-September 24, 2025 - 08:58:27
+December 26, 2025 - 02:01:51
 Django version 5.2, using settings 'mysite.settings'
 Starting development server at http://127.0.0.1:8000/
 Quit the server with CONTROL-C.
@@ -29,8 +23,13 @@ Quit the server with CONTROL-C.
 WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
 For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
 不需要token验证
+行为分析 - 鼠标:10, 按键:10, 时间:1117ms
+行为验证通过
+行为验证通过，生成token: 4ff4f0187fbdb0d8
 不需要token验证
-登录尝试 - 用户名: admin, 密码: 123456
+登录尝试 - 用户名: admin, 密码: 123456, 验证码: None, ID: None
+行为验证token: 4ff4f0187fbdb0d8
+行为验证通过，已删除token: 4ff4f0187fbdb0d8
 找到用户: admin
 <RawQuerySet: SELECT id ,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=1)>
 1 超级管理员
@@ -41,28 +40,311 @@ For more information on production servers see: https://docs.djangoproject.com/e
 5 菜单管理
 6 部门管理
 7 岗位管理
-{<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (7)>}
-[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (5)>]
-[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>]
+8 情报管理
+9 热门APP追踪
+10 AI助手
+11 智能对话
+30 编码大模型榜单
+{<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (8)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (30)>}
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (30)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
 111
 111
-不需要token验证
+111
+111
 要进行token验证
-token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzU4NzA0NjIzLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.3iB30HFPvap-VXAbduoQvjRiAd4XZzNieKom-u9sV7c
-10 1
-<Page 1 of 1>
-返回的用户数据: [{'id': 1, 'username': 'admin', 'password': '123456', 'avatar': '20250531115024.jpg', 'email': 'admin@examplex.com', 'phonenumber': '13800138008', 'login_date': datetime.date(2024, 7, 4), 'status': 1, 'create_time': datetime.datetime(2024, 7, 4, 0, 0, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 5, 31, 12, 42, 48, tzinfo=datetime.timezone.utc), 'remark': '超级管理员', 'roleList': [{'id': 1, 'name': '超级管理员'}]}, {'id': 23, 'username': '001', 'password': '123456', 'avatar': '20250601135842.jpg', 'email': '123123123@qq.com', 'phonenumber': '17766665555', 'login_date': None, 'status': 1, 'create_time': datetime.datetime(2025, 5, 31, 14, 31, 56, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 5, 31, 0, 0, tzinfo=datetime.timezone.utc), 'remark': '', 'roleList': []}, {'id': 24, 'username': '002', 'password': '123456', 'avatar': '20250601135915.jpg', 'email': '123123123@qq.com', 'phonenumber': '17777776666', 'login_date': None, 'status': 1, 'create_time': datetime.datetime(2025, 5, 31, 14, 32, 25, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 5, 31, 0, 0, tzinfo=datetime.timezone.utc), 'remark': '', 'roleList': []}, {'id': 25, 'username': '003', 'password': '123456', 'avatar': '20250601135929.jpg', 'email': '123123@qq.cpm', 'phonenumber': '15533331111', 'login_date': None, 'status': 1, 'create_time': datetime.datetime(2025, 6, 1, 13, 57, 55, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 6, 1, 13, 57, 55, tzinfo=datetime.timezone.utc), 'remark': '', 'roleList': []}, {'id': 26, 'username': 'guangzhou', 'password': '123456', 'avatar': None, 'email': '2916126131@qq.com', 'phonenumber': '18657109999', 'login_date': None, 'status': 1, 'create_time': datetime.datetime(2025, 6, 22, 23, 38, 29, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 6, 22, 23, 38, 58, tzinfo=datetime.timezone.utc), 'remark': '', 'roleList': []}]
-不需要token验证
-不需要token验证
-不需要token验证
-不需要token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE0ODY1LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.CJp32HgljMWsc-TBHikEo7fTVpO7P1Dzwgb1UJRYTyA
 要进行token验证
-token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzU4NzA0NjIzLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.3iB30HFPvap-VXAbduoQvjRiAd4XZzNieKom-u9sV7c
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE0ODY1LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.CJp32HgljMWsc-TBHikEo7fTVpO7P1Dzwgb1UJRYTyA
 要进行token验证
-token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzU4NzA0NjIzLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.3iB30HFPvap-VXAbduoQvjRiAd4XZzNieKom-u9sV7c
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE0ODY1LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.CJp32HgljMWsc-TBHikEo7fTVpO7P1Dzwgb1UJRYTyA
 要进行token验证
-token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzU4NzA0NjIzLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.3iB30HFPvap-VXAbduoQvjRiAd4XZzNieKom-u9sV7c
-10 1
-<Page 1 of 1>
-返回的用户数据: [{'id': 1, 'username': 'admin', 'password': '123456', 'avatar': '20250531115024.jpg', 'email': 'admin@examplex.com', 'phonenumber': '13800138008', 'login_date': datetime.date(2024, 7, 4), 'status': 1, 'create_time': datetime.datetime(2024, 7, 4, 0, 0, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 5, 31, 12, 42, 48, tzinfo=datetime.timezone.utc), 'remark': '超级管理员', 'roleList': [{'id': 1, 'name': '超级管理员'}]}, {'id': 23, 'username': '001', 'password': '123456', 'avatar': '20250601135842.jpg', 'email': '123123123@qq.com', 'phonenumber': '17766665555', 'login_date': None, 'status': 1, 'create_time': datetime.datetime(2025, 5, 31, 14, 31, 56, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 5, 31, 0, 0, tzinfo=datetime.timezone.utc), 'remark': '', 'roleList': []}, {'id': 24, 'username': '002', 'password': '123456', 'avatar': '20250601135915.jpg', 'email': '123123123@qq.com', 'phonenumber': '17777776666', 'login_date': None, 'status': 1, 'create_time': datetime.datetime(2025, 5, 31, 14, 32, 25, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 5, 31, 0, 0, tzinfo=datetime.timezone.utc), 'remark': '', 'roleList': []}, {'id': 25, 'username': '003', 'password': '123456', 'avatar': '20250601135929.jpg', 'email': '123123@qq.cpm', 'phonenumber': '15533331111', 'login_date': None, 'status': 1, 'create_time': datetime.datetime(2025, 6, 1, 13, 57, 55, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 6, 1, 13, 57, 55, tzinfo=datetime.timezone.utc), 'remark': '', 'roleList': []}, {'id': 26, 'username': 'guangzhou', 'password': '123456', 'avatar': None, 'email': '2916126131@qq.com', 'phonenumber': '18657109999', 'login_date': None, 'status': 1, 'create_time': datetime.datetime(2025, 6, 22, 23, 38, 29, tzinfo=datetime.timezone.utc), 'update_time': datetime.datetime(2025, 6, 22, 23, 38, 58, tzinfo=datetime.timezone.utc), 'remark': '', 'roleList': []}]
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE0ODY1LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.CJp32HgljMWsc-TBHikEo7fTVpO7P1Dzwgb1UJRYTyA
 不需要token验证
+行为分析 - 鼠标:10, 按键:10, 时间:1253ms
+行为验证通过
+行为验证通过，生成token: 01e9a6b3d84b7263
+不需要token验证
+登录尝试 - 用户名: admin, 密码: 123456, 验证码: None, ID: None
+行为验证token: 01e9a6b3d84b7263
+行为验证通过，已删除token: 01e9a6b3d84b7263
+找到用户: admin
+<RawQuerySet: SELECT id ,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=1)>
+1 超级管理员
+1 系统管理
+2 业务管理
+3 用户管理
+4 角色管理
+5 菜单管理
+6 部门管理
+7 岗位管理
+8 情报管理
+9 热门APP追踪
+10 AI助手
+11 智能对话
+30 编码大模型榜单
+{<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (8)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (30)>}
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (30)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+111
+111
+111
+111
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE1MTAwLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.a8_BNC-ox-7spYsy7YsRHA3DIietKAoc36x8b2kWLtw
+Watching for file changes with StatReloader
+Not Found: /intelligence/coding-ranking/
+[26/Dec/2025 02:08:47] "GET /intelligence/coding-ranking/ HTTP/1.1" 404 6639
+/Users/jiabin/Desktop/DjangoTest/backend/intelligence/views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 26, 2025 - 02:08:43
+Django version 5.2, using settings 'mysite.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE1MTAwLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.a8_BNC-ox-7spYsy7YsRHA3DIietKAoc36x8b2kWLtw
+Watching for file changes with StatReloader
+[26/Dec/2025 02:09:34] "POST /user/behavior-captcha HTTP/1.1" 200 78
+[26/Dec/2025 02:09:35] "OPTIONS /user/login?username=admin&password=123456&remember=true&behavior_token=36230de0e4393d9c HTTP/1.1" 200 0
+[26/Dec/2025 02:09:35] "POST /user/login?username=admin&password=123456&remember=true&behavior_token=36230de0e4393d9c HTTP/1.1" 200 4028
+[26/Dec/2025 02:09:39] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 1157532
+/Users/jiabin/Desktop/DjangoTest/backend/intelligence/models.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 26, 2025 - 02:08:49
+Django version 5.2, using settings 'mysite.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+不需要token验证
+行为分析 - 鼠标:10, 按键:10, 时间:1080ms
+行为验证通过
+行为验证通过，生成token: 36230de0e4393d9c
+不需要token验证
+登录尝试 - 用户名: admin, 密码: 123456, 验证码: None, ID: None
+行为验证token: 36230de0e4393d9c
+行为验证通过，已删除token: 36230de0e4393d9c
+找到用户: admin
+<RawQuerySet: SELECT id ,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=1)>
+1 超级管理员
+1 系统管理
+2 业务管理
+3 用户管理
+4 角色管理
+5 菜单管理
+6 部门管理
+7 岗位管理
+8 情报管理
+9 热门APP追踪
+10 AI助手
+11 智能对话
+30 编码大模型榜单
+{<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (8)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (30)>}
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (30)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+111
+111
+111
+111
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE1Mjc1LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.UAISHsThQ43TJZRsTHIH8B0o6FEuc-48XmCcT6i26hE
+Watching for file changes with StatReloader
+/Users/jiabin/Desktop/DjangoTest/backend/intelligence/serializers.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 26, 2025 - 02:11:55
+Django version 5.2, using settings 'mysite.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+Watching for file changes with StatReloader
+/Users/jiabin/Desktop/DjangoTest/backend/intelligence/views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 26, 2025 - 02:12:30
+Django version 5.2, using settings 'mysite.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+Watching for file changes with StatReloader
+[26/Dec/2025 02:13:50] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 92
+[26/Dec/2025 02:14:33] "POST /user/behavior-captcha HTTP/1.1" 200 78
+[26/Dec/2025 02:14:34] "OPTIONS /user/login?username=admin&password=123456&remember=true&behavior_token=71ecc90e822b43fa HTTP/1.1" 200 0
+[26/Dec/2025 02:14:34] "POST /user/login?username=admin&password=123456&remember=true&behavior_token=71ecc90e822b43fa HTTP/1.1" 200 4028
+[26/Dec/2025 02:14:37] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 92
+[26/Dec/2025 02:14:44] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 92
+[26/Dec/2025 02:15:26] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 92
+/Users/jiabin/Desktop/DjangoTest/backend/intelligence/views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 26, 2025 - 02:13:15
+Django version 5.2, using settings 'mysite.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE1Mjc1LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.UAISHsThQ43TJZRsTHIH8B0o6FEuc-48XmCcT6i26hE
+不需要token验证
+行为分析 - 鼠标:10, 按键:10, 时间:1204ms
+行为验证通过
+行为验证通过，生成token: 71ecc90e822b43fa
+不需要token验证
+登录尝试 - 用户名: admin, 密码: 123456, 验证码: None, ID: None
+行为验证token: 71ecc90e822b43fa
+行为验证通过，已删除token: 71ecc90e822b43fa
+找到用户: admin
+<RawQuerySet: SELECT id ,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=1)>
+1 超级管理员
+1 系统管理
+2 业务管理
+3 用户管理
+4 角色管理
+5 菜单管理
+6 部门管理
+7 岗位管理
+8 情报管理
+9 热门APP追踪
+10 AI助手
+11 智能对话
+30 编码大模型榜单
+{<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (8)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (30)>}
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (30)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+111
+111
+111
+111
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE1NTc0LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.uLHip8L9APCVlelDQ22gfs5rXUcqH7VTjg8KZeM9XNQ
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE1NTc0LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.uLHip8L9APCVlelDQ22gfs5rXUcqH7VTjg8KZeM9XNQ
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE1NTc0LCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.uLHip8L9APCVlelDQ22gfs5rXUcqH7VTjg8KZeM9XNQ
+Watching for file changes with StatReloader
+/Users/jiabin/Desktop/DjangoTest/backend/intelligence/views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 26, 2025 - 02:30:58
+Django version 5.2, using settings 'mysite.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+Watching for file changes with StatReloader
+[26/Dec/2025 02:31:21] "POST /user/behavior-captcha HTTP/1.1" 200 78
+[26/Dec/2025 02:31:21] "OPTIONS /user/login?username=admin&password=123456&remember=true&behavior_token=371e8935a76f3a1d HTTP/1.1" 200 0
+[26/Dec/2025 02:31:21] "POST /user/login?username=admin&password=123456&remember=true&behavior_token=371e8935a76f3a1d HTTP/1.1" 200 4028
+[26/Dec/2025 02:31:24] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 10453
+[26/Dec/2025 02:32:48] "OPTIONS /intelligence/leaderboard/ HTTP/1.1" 200 0
+[26/Dec/2025 02:32:48] "GET /intelligence/leaderboard/ HTTP/1.1" 200 21136
+[26/Dec/2025 02:32:51] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 10453
+[26/Dec/2025 05:39:05] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 32
+[26/Dec/2025 05:39:08] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 32
+[26/Dec/2025 05:39:11] "POST /user/behavior-captcha HTTP/1.1" 200 78
+[26/Dec/2025 05:39:11] "OPTIONS /user/login?username=admin&password=123456&remember=true&behavior_token=b6ea3714a6f64047 HTTP/1.1" 200 0
+[26/Dec/2025 05:39:11] "POST /user/login?username=admin&password=123456&remember=true&behavior_token=b6ea3714a6f64047 HTTP/1.1" 200 4028
+[26/Dec/2025 05:39:14] "GET /intelligence/leaderboard/ HTTP/1.1" 200 21136
+[26/Dec/2025 05:39:17] "GET /intelligence/coding-ranking/ HTTP/1.1" 200 10453
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 26, 2025 - 02:31:17
+Django version 5.2, using settings 'mysite.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CONTROL-C.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+不需要token验证
+行为分析 - 鼠标:10, 按键:10, 时间:986ms
+行为验证通过
+行为验证通过，生成token: 371e8935a76f3a1d
+不需要token验证
+登录尝试 - 用户名: admin, 密码: 123456, 验证码: None, ID: None
+行为验证token: 371e8935a76f3a1d
+行为验证通过，已删除token: 371e8935a76f3a1d
+找到用户: admin
+<RawQuerySet: SELECT id ,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=1)>
+1 超级管理员
+1 系统管理
+2 业务管理
+3 用户管理
+4 角色管理
+5 菜单管理
+6 部门管理
+7 岗位管理
+8 情报管理
+9 热门APP追踪
+10 AI助手
+11 智能对话
+30 编码大模型榜单
+{<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (8)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (30)>}
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (30)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+111
+111
+111
+111
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE2NTgxLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.vXwphjv0d6MmDJcxPII2p7SeVow3Md-TCj9E57xiNOk
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE2NTgxLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.vXwphjv0d6MmDJcxPII2p7SeVow3Md-TCj9E57xiNOk
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE2NTgxLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.vXwphjv0d6MmDJcxPII2p7SeVow3Md-TCj9E57xiNOk
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE2NTgxLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.vXwphjv0d6MmDJcxPII2p7SeVow3Md-TCj9E57xiNOk
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzE2NTgxLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.vXwphjv0d6MmDJcxPII2p7SeVow3Md-TCj9E57xiNOk
+不需要token验证
+行为分析 - 鼠标:10, 按键:10, 时间:1046ms
+行为验证通过
+行为验证通过，生成token: b6ea3714a6f64047
+不需要token验证
+登录尝试 - 用户名: admin, 密码: 123456, 验证码: None, ID: None
+行为验证token: b6ea3714a6f64047
+行为验证通过，已删除token: b6ea3714a6f64047
+找到用户: admin
+<RawQuerySet: SELECT id ,NAME FROM sys_role WHERE id IN (SELECT role_id FROM sys_user_role WHERE user_id=1)>
+1 超级管理员
+1 系统管理
+2 业务管理
+3 用户管理
+4 角色管理
+5 菜单管理
+6 部门管理
+7 岗位管理
+8 情报管理
+9 热门APP追踪
+10 AI助手
+11 智能对话
+30 编码大模型榜单
+{<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (8)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (30)>}
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (3)>, <SysMenu: SysMenu object (6)>, <SysMenu: SysMenu object (9)>, <SysMenu: SysMenu object (11)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (4)>, <SysMenu: SysMenu object (7)>, <SysMenu: SysMenu object (30)>, <SysMenu: SysMenu object (5)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+[<SysMenu: SysMenu object (1)>, <SysMenu: SysMenu object (2)>, <SysMenu: SysMenu object (10)>, <SysMenu: SysMenu object (8)>]
+111
+111
+111
+111
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzI3ODUxLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.BD9u_64w9Bi9oQY6o-FWE9Scpb8WMZlLUfj6Qu4w3-U
+要进行token验证
+token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VybmFtZSI6ImFkbWluIiwiZXhwIjoxNzY2NzI3ODUxLCJlbWFpbCI6ImFkbWluQGV4YW1wbGV4LmNvbSJ9.BD9u_64w9Bi9oQY6o-FWE9Scpb8WMZlLUfj6Qu4w3-U

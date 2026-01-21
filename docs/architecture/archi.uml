@@ -1,0 +1,277 @@
+@startuml
+!define RECTANGLE class
+!define BGCOLOR #EEEEEE
+
+title Django + Vue.js 管理系统架构图
+
+skinparam rectangle {
+    BackgroundColor<<frontend>> #FFCCCC
+    BorderColor<<frontend>> #CC0000
+    BackgroundColor<<backend>> #CCCCFF
+    BorderColor<<backend>> #0000CC
+    BackgroundColor<<database>> #CCFFCC
+    BorderColor<<database>> #00CC00
+    BackgroundColor<<external>> #FFFFCC
+    BorderColor<<external>> #CCCC00
+}
+
+' 前端层
+package "前端 (Vue.js 3)" <<frontend>> {
+    rectangle "Vue Core" as vueCore
+    
+    package "路由系统" {
+        rectangle "Vue Router" as router
+    }
+    
+    package "状态管理" {
+        rectangle "Vuex Store" as store
+    }
+    
+    package "UI组件库" {
+        rectangle "Element Plus" as element
+    }
+    
+    package "工具函数" {
+        rectangle "Axios Request" as requestUtil
+        rectangle "加密工具" as jsencrypt
+        rectangle "Cookie管理" as cookies
+    }
+    
+    package "布局组件" as layoutComp {
+        rectangle "Header" as header
+        rectangle "Sidebar Menu" as sidebar
+        rectangle "Tabs" as tabs
+        rectangle "Footer" as footer
+    }
+    
+    package "页面视图" as views {
+        rectangle "登录页面" as login
+        rectangle "主页布局" as layout
+        rectangle "用户管理" as userView
+        rectangle "角色管理" as roleView
+        rectangle "菜单管理" as menuView
+        rectangle "部门管理" as deptView
+        rectangle "岗位管理" as postView
+        rectangle "个人中心" as profileView
+        rectangle "热门APP追踪" as hotAppView
+        rectangle "编码大模型榜单" as rankingView
+        rectangle "AI聊天助手" as chatBotView
+        rectangle "报价侠" as priceScoutView
+    }
+}
+
+' 后端层
+package "后端 (Django 5.2)" <<backend>> {
+    rectangle "Django Core" as django
+    
+    package "中间件" {
+        rectangle "CORS Middleware" as corsMiddleware
+        rectangle "JWT Authentication Middleware" as jwtMiddleware
+    }
+    
+    package "应用模块" {
+        rectangle "User App" as userApp {
+            rectangle "User Models" as userModels
+            rectangle "User Views" as userViews
+            rectangle "User URLs" as userUrls
+            rectangle "验证码服务" as captchaService
+        }
+        
+        rectangle "Role App" as roleApp {
+            rectangle "Role Models" as roleModels
+            rectangle "Role Views" as roleViews
+            rectangle "Role URLs" as roleUrls
+        }
+        
+        rectangle "Menu App" as menuApp {
+            rectangle "Menu Models" as menuModels
+            rectangle "Menu Views" as menuViews
+            rectangle "Menu URLs" as menuUrls
+        }
+        
+        rectangle "组织管理 App" as bsnsApp {
+            rectangle "部门模型" as deptModels
+            rectangle "岗位模型" as postModels
+            rectangle "组织管理 Views" as bsnsViews
+        }
+        
+        rectangle "智能情报 App" as intelligenceApp {
+            rectangle "APP榜单模型" as appLeaderboardModels
+            rectangle "编码榜单模型" as sweBenchModels
+            rectangle "情报 Views" as intelligenceViews
+        }
+        
+        rectangle "LLM App" as llmApp {
+            rectangle "对话模型" as conversationModels
+            rectangle "消息模型" as messageModels
+            rectangle "聊天 Views" as llmViews
+        }
+        
+        rectangle "报价侠 App" as priceScoutApp {
+            rectangle "报价服务" as quotationService
+            rectangle "爬虫服务" as scraperService
+            rectangle "导出服务" as exportService
+        }
+    }
+    
+    package "API接口层" {
+        rectangle "RESTful API" as restApi
+        rectangle "GraphQL API" as graphqlApi
+    }
+    
+    package "配置管理" {
+        rectangle "Settings" as settings
+        rectangle "URL路由" as mainUrls
+        rectangle "环境变量" as envConfig
+    }
+}
+
+' 数据库层
+package "数据库 (MySQL 8.0)" <<database>> {
+    rectangle "sys_user 表" as sysUser
+    rectangle "sys_role 表" as sysRole
+    rectangle "sys_menu 表" as sysMenu
+    rectangle "sys_dept 表" as sysDept
+    rectangle "sys_post 表" as sysPost
+    rectangle "sys_user_role 关联表" as userRole
+    rectangle "sys_role_menu 关联表" as roleMenu
+    rectangle "llm_conversation 表" as conversationTable
+    rectangle "llm_message 表" as messageTable
+    rectangle "app_leaderboard 表" as appLeaderboardTable
+    rectangle "swe_bench_leaderboard 表" as sweBenchTable
+}
+
+' 外部服务
+package "外部服务" <<external>> {
+    rectangle "阿里云通义千问 API" as qwenApi
+    rectangle "Web爬虫数据源" as webSources
+}
+
+' 连接关系 - 前端内部
+login --> layout : 认证成功后跳转
+layout --> views : 路由导航
+layout --> layoutComp : 包含布局组件
+views --> router : 路由配置
+views --> store : 状态管理
+views --> element : UI组件调用
+views --> requestUtil : HTTP请求
+
+' 连接关系 - 前后端交互
+requestUtil --> restApi : HTTP/HTTPS请求
+requestUtil --> graphqlApi : GraphQL查询
+
+' 连接关系 - 后端内部
+django --> corsMiddleware : 请求处理
+django --> jwtMiddleware : JWT验证
+jwtMiddleware --> userModels : 用户验证
+restApi --> userApp : 路由映射
+restApi --> roleApp : 路由映射
+restApi --> menuApp : 路由映射
+restApi --> bsnsApp : 路由映射
+restApi --> intelligenceApp : 路由映射
+restApi --> llmApp : 路由映射
+restApi --> priceScoutApp : 路由映射
+graphqlApi --> userApp : GraphQL查询
+graphqlApi --> roleApp : GraphQL查询
+graphqlApi --> menuApp : GraphQL查询
+
+' 连接关系 - 数据库ORM
+userModels --> sysUser : ORM映射
+userModels --> sysDept : 外键关联
+roleModels --> sysRole : ORM映射
+menuModels --> sysMenu : ORM映射
+deptModels --> sysDept : ORM映射
+postModels --> sysPost : ORM映射
+conversationModels --> conversationTable : ORM映射
+messageModels --> messageTable : ORM映射
+appLeaderboardModels --> appLeaderboardTable : ORM映射
+sweBenchModels --> sweBenchTable : ORM映射
+
+' 用户-角色-菜单关联
+userModels --> userRole : 多对多关联
+roleModels --> userRole : 多对多关联
+roleModels --> roleMenu : 多对多关联
+menuModels --> roleMenu : 多对多关联
+
+' 外部服务集成
+llmApp --> qwenApi : API调用
+intelligenceApp --> webSources : 数据采集
+priceScoutApp --> webSources : 报价爬取
+
+' 数据流说明
+note top of vueCore
+  Vue 3 Composition API
+  响应式数据绑定
+  组件化开发
+end note
+
+note right of django
+  Django 5.2框架
+  WSGI/ASGI支持
+  自动化管理命令
+end note
+
+note bottom of sysUser
+  用户表 sys_user
+  - id (主键)
+  - username (用户名)
+  - password (密码哈希)
+  - avatar (头像URL)
+  - email (邮箱)
+  - phonenumber (手机号)
+  - status (状态: 0正常/1停用)
+  - dept_id (部门外键)
+end note
+
+note bottom of sysRole
+  角色表 sys_role
+  - id (主键)
+  - name (角色名称)
+  - code (权限代码)
+  - create_time (创建时间)
+end note
+
+note bottom of sysMenu
+  菜单表 sys_menu
+  - id (主键)
+  - name (菜单名称)
+  - icon (图标)
+  - parent_id (父菜单ID)
+  - path (路由路径)
+  - component (组件路径)
+  - menu_type (类型: M目录/C菜单/F按钮)
+  - perms (权限标识)
+end note
+
+note left of userRole
+  用户角色关联表
+  sys_user_role
+  - user_id (用户ID)
+  - role_id (角色ID)
+end note
+
+note right of roleMenu
+  角色菜单关联表
+  sys_role_menu
+  - role_id (角色ID)
+  - menu_id (菜单ID)
+end note
+
+note bottom of conversationTable
+  对话会话表
+  llm_conversation
+  - user_id (用户ID)
+  - title (对话标题)
+  - is_active (激活状态)
+end note
+
+note bottom of messageTable
+  消息表
+  llm_message
+  - conversation_id (会话ID)
+  - role (角色: user/assistant/system)
+  - content (消息内容)
+  - metadata (元数据JSON)
+end note
+
+@enduml
